@@ -635,7 +635,7 @@ function pushCloud(){
   if(!supabaseClient||!currentUser)return Promise.resolve(false);
   lastPush=Date.now();setSync('Salvando na nuvem…');
   return supabaseClient.from('finance_data').upsert({
-    user_id:currentUser.id,rows:data,initial_balance:ini,updated_at:new Date().toISOString()
+    user_id:currentUser.id,rows:data,initial_balance:ini,updated_at:(window.__lastTs=new Date().toISOString())
   },{onConflict:'user_id'}).then(({error})=>{
     if(error)throw error;dirty=false;setSync('Salvo na nuvem ✓ às '+hhmm());return true;
   }).catch(()=>{setSync('Erro ao salvar na nuvem. Verifique sua conexão.');return false});
@@ -653,6 +653,7 @@ async function startPrivateSync(){
     const {data:remote,error:readError}=await supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
     if(readError)throw readError;
     if(remote){
+      window.__lastTs=remote.updated_at;
       data=Array.isArray(remote.rows)?remote.rows.map(x=>({...x})):data;ini=Number(remote.initial_balance)||0;
       try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
       fIni();render();
@@ -660,10 +661,10 @@ async function startPrivateSync(){
     supabaseClient.channel('finance-'+currentUser.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},payload=>{
         if(dirty||!payload.new)return;
-        const d=payload.new;data=Array.isArray(d.rows)?d.rows.map(x=>({...x})):data;ini=Number(d.initial_balance)||0;
+        const d=payload.new;window.__lastTs=d.updated_at;data=Array.isArray(d.rows)?d.rows.map(x=>({...x})):data;ini=Number(d.initial_balance)||0;
         try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
         fIni();render();setSync('Sincronizado em tempo real ✓ às '+hhmm());
-      }).subscribe(status=>{if(status==='SUBSCRIBED')setSync('Sincronização em tempo real ativa ✓')});
+      }).subscribe(status=>{if(status==='SUBSCRIBED'){setSync('Sincronização em tempo real ativa ✓');if(window.pullCloud)window.pullCloud()}});
   }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
 }
 startPrivateSync();
@@ -761,6 +762,32 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
  const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();location.reload()};
+})();
+</script>
+<script>
+/* ---- Reforço da sincronização entre dispositivos (busca mudanças mesmo se o tempo real falhar) ---- */
+(()=>{
+ let busy=false;
+ window.pullCloud=async function(){
+  if(busy||!supabaseClient||!currentUser||dirty)return;
+  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+  busy=true;
+  try{
+   const {data:r,error}=await supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
+   if(error||!r||dirty)return;
+   if(Date.parse(r.updated_at)===Date.parse(window.__lastTs))return;
+   window.__lastTs=r.updated_at;
+   data=Array.isArray(r.rows)?r.rows.map(x=>({...x})):data;ini=Number(r.initial_balance)||0;
+   try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
+   fIni();render();setSync('Atualizado de outro dispositivo ✓ às '+hhmm());
+  }catch(e){console.error(e)}finally{busy=false}
+ };
+ const go=()=>{if(!document.hidden)window.pullCloud()};
+ setInterval(go,8000);
+ document.addEventListener('visibilitychange',go);
+ window.addEventListener('focus',go);
+ window.addEventListener('online',go);
+ window.addEventListener('pageshow',go);
 })();
 </script>
 </body>
