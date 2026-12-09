@@ -376,6 +376,40 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #usersDlg .uwho small .on{color:#7dff9b}
 #usersDlg .uwho small .late{color:#ffb4c0}
 @media(max-width:420px){.umens{min-width:112px;padding:9px 10px;font-size:13px}}
+
+/* ---- Celular: tudo centralizado ---- */
+@media(max-width:700px){
+.top{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.top>div:first-child{width:100%}
+.top h1,#login h1,#login .ls{text-align:center}
+.topbtns{width:100%;justify-content:center;margin-left:0}
+.kpi{align-items:center;text-align:center;justify-content:center;padding:16px 14px;min-height:0;gap:2px}
+.kpi img,.kpi svg{position:static;transform:none;display:block;margin:0 auto 4px;width:72px;height:78px;left:auto;top:auto}
+.kpi img{object-fit:contain}
+.kpi .ini{justify-content:center;flex-wrap:wrap}
+.kpi .ini input{text-align:center}
+h2,.panel h2,.grid2 h2,.lh h2{text-align:center}
+.lh{justify-content:center}
+.qc{margin-left:0;width:100%;text-align:center}
+.filters .fg,.fr3,.fr{justify-content:center}
+.fl{text-align:center}
+.filters{justify-content:center}
+.frow .filters .fg,.filters .fg{width:100%;justify-content:center}
+.frow .filters .fr3,.filters .fr3{width:100%;justify-content:center}
+.frow .filters .fg{justify-content:center}
+.tabs{justify-content:center}
+.spent{flex-direction:column;justify-content:center;align-items:center;text-align:center;border-left-width:1px;border-top:4px solid var(--out)}
+.spent .det{text-align:center}
+.legend{justify-content:center}
+.donut{flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.donut ul{width:100%;text-align:center}
+.donut li{justify-content:center;gap:12px}
+.fld>span{text-align:center}
+#addf input,#addf select,.add input,.add select{text-align:center;text-align-last:center}
+#addf input[type=date]::-webkit-date-and-time-value{text-align:center}
+.swipe,.panel .note,.note{text-align:center}
+.empty{text-align:center}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
