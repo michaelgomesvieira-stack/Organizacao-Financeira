@@ -364,6 +364,18 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #usersDlg .uadd{margin:12px 0 0}
 #usersDlg input{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font-size:16px}
 #usersDlg input[type=email]{text-transform:lowercase}
+
+.ucnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#26C901;color:#06281b;font:700 11px/18px Figtree,sans-serif;text-align:center}
+#usersDlg .uwho b{text-transform:none}
+#usersDlg .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#26C901;box-shadow:0 0 0 4px rgba(38,201,1,.25)}
+.umens{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:132px;padding:9px 14px;border-radius:12px;background:#fff;color:#000099;font:700 14px/1.2 Figtree,sans-serif;text-align:center;cursor:pointer;overflow:hidden}
+.umens em{font-style:normal;font-weight:600;font-size:12px;opacity:.75}
+.umens.late{background:#e3000f;color:#fff}
+.umens.late em{opacity:.95}
+#usersDlg .umens input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}
+#usersDlg .uwho small .on{color:#7dff9b}
+#usersDlg .uwho small .late{color:#ffb4c0}
+@media(max-width:420px){.umens{min-width:112px;padding:9px 10px;font-size:13px}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
@@ -382,7 +394,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 <div class="wrap">
   <div class="top">
     <div><h1>Organização Financeira</h1></div>
-    <div class="topbtns"><button class="link" id="clr" type="button">Limpar filtros</button><button class="eye" id="disk" type="button" title="Salvar alterações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span id="diskT">Salvar</span></button><button class="eye" id="usersBtn" type="button" title="Usuários" aria-label="Abrir painel de usuários" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/><path d="M10.5 14l1.5 2 1.5-2M12 16v5"/></svg></button><button class="eye" id="logoutBtn" type="button" title="Sair da conta" aria-label="Sair da conta" onclick="try{sessionStorage.removeItem('fc-auth')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
+    <div class="topbtns"><button class="link" id="clr" type="button">Limpar filtros</button><button class="eye" id="disk" type="button" title="Salvar alterações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span id="diskT">Salvar</span></button><button class="eye" id="usersBtn" type="button" title="Usuários" aria-label="Abrir painel de usuários" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 7.5v7M6.5 10.5l5.5-2 5.5 2M12 14.5l-3.5 7M12 14.5l3.5 7"/></svg><span id="usersCnt" class="ucnt">0</span></button><button class="eye" id="logoutBtn" type="button" title="Sair da conta" aria-label="Sair da conta" onclick="try{sessionStorage.removeItem('fc-auth')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
   </div>
 
   <div class="kpis">
@@ -663,15 +675,59 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
 <dialog id="usersDlg" aria-labelledby="usersT">
   <div class="uwrap">
   <div class="uhead"><h2 id="usersT">Usuários</h2><button type="button" id="usersX">Voltar ao painel</button></div>
-  <div class="ustats"><div>Cadastrados<b id="uTot">0</b></div><div>Ativos<b id="uAt">0</b></div><div>Bloqueados<b id="uBl">0</b></div></div>
+  <div class="ustats"><div>Cadastrados<b id="uTot">0</b></div><div>Online<b id="uAt">0</b></div><div>Em atraso<b id="uBl">0</b></div></div>
   <div id="uList"></div>
   <p id="uMsg" role="status"></p>
   </div>
 </dialog>
 <div id="blockedScr" role="alert" hidden>Seu acesso está bloqueado. Fale com o administrador.</div>
 <script>
-/* Painel administrativo legado desativado: requer backend seguro próprio. */
-document.getElementById('usersBtn').hidden=true;
+/* ---- Painel de usuários: cadastrados, online agora e Mensalidade ---- */
+(()=>{
+ const $=id=>document.getElementById(id),btn=$('usersBtn'),dlg=$('usersDlg'),list=$('uList'),cnt=$('usersCnt'),msg=$('uMsg');
+ let ch=null,online={},rows=[],admin=false;
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const br=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
+ const today=()=>new Date().toLocaleDateString('sv-SE');
+ function paint(){
+  const on=Object.keys(online).length,late=rows.filter(r=>r.mensalidade&&r.mensalidade<today()).length;
+  cnt.textContent=on;$('uTot').textContent=rows.length;$('uAt').textContent=on;$('uBl').textContent=late;
+  if(!rows.length){list.innerHTML='<p>Nenhum usuário cadastrado ainda.</p>';return}
+  list.innerHTML=rows.map(r=>{
+   const isLate=r.mensalidade&&r.mensalidade<today(),isOn=!!online[r.user_id];
+   const st=isOn?'<span class="on">Online</span>':'Offline';
+   return '<div class="urow"><div class="uwho"><b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
+    +'<label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label></div>';
+  }).join('');
+ }
+ async function load(){
+  msg.textContent='';
+  const {data,error}=await supabaseClient.from('app_users').select('*').order('created_at',{ascending:true});
+  if(error){console.error(error);msg.textContent='Não foi possível carregar os usuários. Rode o arquivo supabase-usuarios.sql no Supabase.';return}
+  rows=data||[];paint();
+ }
+ list.addEventListener('click',e=>{const i=e.target.closest('.umi');if(i&&i.showPicker){try{i.showPicker()}catch(_){}}});
+ list.addEventListener('change',async e=>{
+  const i=e.target.closest('.umi');if(!i)return;const v=i.value||null;msg.textContent='Salvando…';
+  const {error}=await supabaseClient.from('app_users').update({mensalidade:v}).eq('user_id',i.dataset.id);
+  if(error){console.error(error);msg.textContent='Não foi possível salvar a data.';return}
+  const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='Mensalidade salva ✓';
+ });
+ function read(){online={};const st=ch.presenceState();Object.keys(st).forEach(k=>{online[k]=1});paint()}
+ async function start(){
+  for(let i=0;i<60&&!(supabaseClient&&currentUser);i++)await new Promise(r=>setTimeout(r,500));
+  if(!(supabaseClient&&currentUser))return;
+  const me=currentUser,cfg=window.ORG_FINANCE_CONFIG||{};
+  admin=!!cfg.adminEmail&&String(cfg.adminEmail).trim().toLowerCase()===String(me.email||'').toLowerCase();
+  try{await supabaseClient.from('app_users').upsert({user_id:me.id,email:me.email},{onConflict:'user_id',ignoreDuplicates:true})}catch(e){console.error(e)}
+  ch=supabaseClient.channel('usuarios-online',{config:{presence:{key:me.id}}});
+  ch.on('presence',{event:'sync'},read).subscribe(async st=>{if(st==='SUBSCRIBED')await ch.track({since:new Date().toISOString()})});
+  if(admin){btn.hidden=false;load()}
+ }
+ btn.onclick=async()=>{dlg.showModal();await load()};
+ $('usersX').onclick=()=>dlg.close();
+ start();
+})();
 </script>
 <script>
 
