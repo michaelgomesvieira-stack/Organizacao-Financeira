@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Organização Financeira</title>
 <meta name="claude:search" content="Painel de organização financeira (fluxo de caixa) em português: lança entradas e saídas, mostra saldo, gráficos de barras e rosca por categoria, com filtros. Também chamado de planilha de controle de gastos ou dashboard de finanças pessoais. Visual em azul e roxo, com painel de usuários para o dono.">
@@ -377,120 +378,19 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #usersDlg .uwho small .late{color:#ffb4c0}
 @media(max-width:420px){.umens{min-width:112px;padding:9px 10px;font-size:13px}}
 
-/* ---- Celular: tudo centralizado ---- */
+
+/* ---- Celular: título e botões do topo centralizados ---- */
 @media(max-width:700px){
 .top{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .top>div:first-child{width:100%}
-.top h1,#login h1,#login .ls{text-align:center}
+.top h1{text-align:center}
 .topbtns{width:100%;justify-content:center;margin-left:0}
-.kpi{align-items:center;text-align:center;justify-content:center;padding:16px 14px;min-height:0;gap:2px}
-.kpi img,.kpi svg{position:static;transform:none;display:block;margin:0 auto 4px;width:72px;height:78px;left:auto;top:auto}
-.kpi img{object-fit:contain}
-.kpi .ini{justify-content:center;flex-wrap:wrap}
-.kpi .ini input{text-align:center}
-h2,.panel h2,.grid2 h2,.lh h2{text-align:center}
-.lh{justify-content:center}
-.qc{margin-left:0;width:100%;text-align:center}
-.filters .fg,.fr3,.fr{justify-content:center}
-.fl{text-align:center}
-.filters{justify-content:center}
-.frow .filters .fg,.filters .fg{width:100%;justify-content:center}
-.frow .filters .fr3,.filters .fr3{width:100%;justify-content:center}
-.frow .filters .fg{justify-content:center}
-.tabs{justify-content:center}
-.spent{flex-direction:column;justify-content:center;align-items:center;text-align:center;border-left-width:1px;border-top:4px solid var(--out)}
-.spent .det{text-align:center}
-.legend{justify-content:center}
-.donut{flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.donut ul{width:100%;text-align:center}
-.donut li{justify-content:center;gap:12px}
-.fld>span{text-align:center}
-#addf input,#addf select,.add input,.add select{text-align:center;text-align-last:center}
-#addf input[type=date]::-webkit-date-and-time-value{text-align:center}
-.swipe,.panel .note,.note{text-align:center}
-.empty{text-align:center}
 }
 
-/* ---- Celular: tamanhos e organização profissional ---- */
-@media(max-width:700px){
-.wrap{padding:14px 12px calc(88px + env(safe-area-inset-bottom,0px))}
-.top{margin-bottom:12px}
-.top h1{font-size:23px;letter-spacing:-.01em}
-.topbtns{gap:8px}
-.topbtns .eye,.topbtns #clr{padding:7px 12px;font-size:12.5px;border-radius:10px;min-height:34px}
-/* cartões */
-.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.kpi{padding:14px 10px;border-radius:16px;gap:1px;min-width:0}
-.kpi.bal{grid-column:1/-1;padding:16px 12px}
-.kpi img,.kpi svg{width:46px;height:50px;margin:0 auto 4px}
-.kpi.bal img,.kpi.bal svg{width:56px;height:60px}
-.kpi small{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.kpi b{font-size:19px;margin:2px 0}
-.kpi.bal b{font-size:26px}
-.kpi i{font-size:12px}
-.kpi .ini{margin-top:8px;font-size:12px}
-.kpi .ini input{max-width:130px;min-height:34px;font-size:14px}
-.kpi #eye{width:28px;height:28px;top:8px;right:8px}
-/* filtros */
-.frow{gap:8px;margin-bottom:12px}
-.frow .filters{padding:10px 8px;border-radius:14px;margin:0}
-.frow .filters .fl{font-size:10.5px;letter-spacing:.1em;margin-bottom:2px}
-.frow .filters .fg{gap:6px}
-.frow .filters .chip{min-height:34px;padding:6px 10px;font-size:13px;border-radius:9px}
-.frow .filters #fMes{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-.frow .filters #fMes .chip{padding:6px 0;font-size:12px}
-/* painéis e gráficos */
-.panel{padding:14px 12px;border-radius:16px;margin-bottom:12px}
-.grid2{gap:12px;margin-bottom:12px!important}
-.grid2 .panel{padding:14px 12px}
-.panel h2,.grid2 h2{font-size:15px;margin-bottom:10px}
-.spent{padding:8px 10px;margin-bottom:8px;gap:2px}
-.spent b{font-size:19px}
-.spent small{font-size:10.5px}
-.spent .det{font-size:12px}
-.legend{font-size:12px;margin-top:8px}
-.tabs{gap:6px;margin-bottom:10px}
-.tabs .chip{flex:1 1 0;min-width:0;min-height:36px;padding:6px 4px;font-size:13px}
-.donut{gap:10px}
-.donut svg{width:132px;height:132px}
-.donut ul{font-size:14px;min-width:0}
-.donut li{padding:5px 0;border-bottom:1px solid var(--bd)}
-.donut li:last-child{border-bottom:0}
-/* lançamentos em cartões */
-.swipe{display:none}
-.tw{overflow:visible;border:0;padding:0}
-.tw table,.tw tbody{display:block;width:100%;min-width:0;table-layout:auto}
-.tw thead{display:block;margin-bottom:10px;text-align:center}
-.tw thead tr{display:block}
-.tw th{display:none;padding:0}
-.tw th:first-child{display:block;width:auto}
-.tw #sortD{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--s2);font-size:12.5px;color:var(--tx)}
-.tw tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"desc desc" "val st" "d t" "mc mc";gap:8px;padding:12px 12px 10px 16px;margin-bottom:10px;border:1px solid var(--bd);border-radius:14px;background:var(--s)}
-.tw tbody tr[data-t="ENTRADA"]{box-shadow:inset 4px 0 var(--in)}
-.tw tbody tr[data-t="SAÍDA"]{box-shadow:inset 4px 0 var(--out)}
-.tw tbody tr td:first-child{box-shadow:none!important}
-.tw td{display:block;padding:0;border:0;min-width:0}
-.tw td::before{display:block;margin:0 0 3px;font:600 10px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);text-align:center}
-.tw td:nth-child(1){grid-area:d}.tw td:nth-child(1)::before{content:"Data"}
-.tw td:nth-child(2){grid-area:t}.tw td:nth-child(2)::before{content:"Tipo"}
-.tw td:nth-child(3){grid-area:desc;padding-right:40px}.tw td:nth-child(3)::before{content:"Descrição"}
-.tw td:nth-child(4){grid-area:val}.tw td:nth-child(4)::before{content:"Valor (R$)"}
-.tw td:nth-child(5){grid-area:st}.tw td:nth-child(5)::before{content:"Status"}
-.tw td.mc{grid-area:mc;padding:2px 0 0;text-align:center;font-size:12px;color:var(--mu);white-space:normal}
-.tw td.mc::before{display:inline;margin:0;font:inherit;text-transform:none;letter-spacing:0;content:"Competência: "}
-.tw td:nth-child(7){position:absolute;top:6px;right:6px}
-.tw td:nth-child(7)::before{content:none}
-.tw td input,.tw td select{width:100%;min-height:40px;font-size:15px;border-color:var(--bd);background-color:var(--s2);padding:6px 8px}
-.tw td select.pend{background-color:color-mix(in srgb,var(--pe) 30%,var(--s2));border-color:var(--pe)}
-.tw td select.paid{background-color:color-mix(in srgb,var(--in) 28%,var(--s2));border-color:var(--in)}
-.tw td.num input{font-weight:700}
-.tw .del{min-width:34px;min-height:34px;width:34px;height:34px;padding:0;font-size:20px;line-height:1;border-radius:50%;background:var(--s2)}
-.search{flex:1 1 100%}
-.search input{min-height:40px}
-.qc{font-size:12px}
-.note{font-size:11.5px}
-}
-@media(max-width:359px){.frow .filters #fMes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#syncVeil{position:fixed;inset:0;z-index:8000;background:#0D0D9E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 15px Figtree,system-ui,sans-serif}
+#syncVeil[hidden]{display:none}
+#syncVeil i{width:38px;height:38px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:svspin .8s linear infinite}
+@keyframes svspin{to{transform:rotate(360deg)}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
@@ -505,6 +405,8 @@ h2,.panel h2,.grid2 h2,.lh h2{text-align:center}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
+<div id="syncVeil" role="status" hidden><i aria-hidden="true"></i><span>Atualizando informações…</span></div>
+<script>(function(){var v=document.getElementById('syncVeil');window.hideSyncVeil=function(){v.hidden=true};try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){v.hidden=false;setTimeout(window.hideSyncVeil,8000)}}catch(e){}})();</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -780,7 +682,7 @@ async function startPrivateSync(){
         try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
         fIni();render();setSync('Sincronizado em tempo real ✓ às '+hhmm());
       }).subscribe(status=>{if(status==='SUBSCRIBED'){setSync('Sincronização em tempo real ativa ✓');if(window.pullCloud)window.pullCloud()}});
-  }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
+  }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}finally{if(window.hideSyncVeil)window.hideSyncVeil()}
 }
 startPrivateSync();
 
@@ -876,7 +778,7 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
  };
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
- const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();location.reload()};
+ const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
 })();
 </script>
 <script>
@@ -897,7 +799,7 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
    fIni();render();setSync('Atualizado de outro dispositivo ✓ às '+hhmm());
   }catch(e){console.error(e)}finally{busy=false}
  };
- const go=()=>{if(!document.hidden)window.pullCloud()};
+ const go=()=>{if(document.hidden)return;if(dirty&&supabaseClient&&currentUser&&Date.now()-lastPush>10000){pushCloud();return}window.pullCloud()};
  setInterval(go,8000);
  document.addEventListener('visibilitychange',go);
  window.addEventListener('focus',go);
