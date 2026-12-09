@@ -633,7 +633,8 @@ async function startPrivateSync(){
   try{
     const cfg=window.ORG_FINANCE_CONFIG||{};
     if(!window.supabase||!cfg.url||!cfg.anonKey||cfg.url.includes('COLE_AQUI')){setSync('Configure o Supabase para ativar a sincronização.');return}
-    supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+    const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
+    supabaseClient=window.supabase.createClient(projectUrl,cfg.anonKey);
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error||!session){setSync('Entre na sua conta para sincronizar.');return}
     currentUser=session.user;
@@ -680,7 +681,8 @@ document.getElementById('usersBtn').hidden=true;
  let mode='in',busy=false,client=null;const msg=t=>{$('lmsg').textContent=t};
  const cfg=window.ORG_FINANCE_CONFIG||{};
  if(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('COLE_AQUI')){
-   client=window.supabase.createClient(cfg.url,cfg.anonKey);
+   const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
+   client=window.supabase.createClient(projectUrl,cfg.anonKey);
    client.auth.getSession().then(({data})=>{if(data.session)L.hidden=true;});
  }else msg('Configure o arquivo supabase-config.js para habilitar login e sincronização.');
  $('lform').onsubmit=async e=>{
