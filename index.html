@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://nvyqihcalaicyhpdelgs.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin>
 <link rel="preload" as="script" href="./supabase-config.js">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap"></noscript>
 <style>
 :root{--bg:#f2f3fb;--s:#fff;--s2:#eceefa;--bd:rgba(30,34,80,.14);--tx:#1a1d3d;--mu:#5d6390;--in:#12a870;--out:#e0405c;--bal:#c98a00;--ac:#6d4df2;color-scheme:light;
@@ -400,8 +400,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 
 
-body.wait .wrap{opacity:0}
-.wrap{transition:opacity .2s}
+body.wait .wrap{visibility:hidden}
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./supabase-config.js"></script>
@@ -416,7 +415,7 @@ body.wait .wrap{opacity:0}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
-<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');setTimeout(function(){document.body.classList.remove('wait')},2000)}}catch(e){}</script>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');window.__reveal=function(){document.body.classList.remove('wait')};setTimeout(window.__reveal,2500)}}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -697,7 +696,7 @@ async function startPrivateSync(){
       fIni();render();
     }else await pushCloud();
   }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
-  finally{window.__synced=true;document.body.classList.remove('wait')}
+  finally{window.__synced=true;const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(window.__reveal)window.__reveal();else document.body.classList.remove('wait')},0)));(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go)}
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
 
