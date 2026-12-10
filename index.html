@@ -737,16 +737,19 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
   if(error){console.error(error);msg.textContent='Não foi possível salvar a data.';return}
   const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='Mensalidade salva ✓';
  });
+ function cachedEmail(){try{for(const k of Object.keys(localStorage)){if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.email)return String(u.email).toLowerCase()}}}catch(e){}return ''}
+ document.addEventListener('DOMContentLoaded',()=>{const a=String((window.ORG_FINANCE_CONFIG||{}).adminEmail||'').trim().toLowerCase();if(a&&cachedEmail()===a){admin=true;btn.hidden=false}});
  function read(){online={};const st=ch.presenceState();Object.keys(st).forEach(k=>{online[k]=1});paint()}
  async function start(){
   for(let i=0;i<60&&!(supabaseClient&&currentUser);i++)await new Promise(r=>setTimeout(r,500));
   if(!(supabaseClient&&currentUser))return;
   const me=currentUser,cfg=window.ORG_FINANCE_CONFIG||{};
   admin=!!cfg.adminEmail&&String(cfg.adminEmail).trim().toLowerCase()===String(me.email||'').toLowerCase();
+  btn.hidden=!admin;
   try{await supabaseClient.from('app_users').upsert({user_id:me.id,email:me.email},{onConflict:'user_id',ignoreDuplicates:true})}catch(e){console.error(e)}
   ch=supabaseClient.channel('usuarios-online',{config:{presence:{key:me.id}}});
   ch.on('presence',{event:'sync'},read).subscribe(async st=>{if(st==='SUBSCRIBED')await ch.track({since:new Date().toISOString()})});
-  if(admin){btn.hidden=false;load()}
+  if(admin)load()
  }
  btn.onclick=async()=>{dlg.showModal();await load()};
  $('usersX').onclick=()=>dlg.close();
