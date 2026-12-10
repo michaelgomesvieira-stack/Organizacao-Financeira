@@ -14,6 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://nvyqihcalaicyhpdelgs.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin>
+<link rel="preload" as="script" href="./supabase-config.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap"></noscript>
 <style>
@@ -398,12 +400,8 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 
 
-#syncBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:7000;overflow:hidden;display:none;pointer-events:none}
-#syncBar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,#7dff9b,transparent);animation:sbar 1s ease-in-out infinite}
-@keyframes sbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-body.stale #syncBar{display:block}
-.wrap{transition:opacity .25s}
-body.stale .wrap{opacity:.55;pointer-events:none}
+body.wait .wrap{opacity:0}
+.wrap{transition:opacity .2s}
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./supabase-config.js"></script>
@@ -418,8 +416,7 @@ body.stale .wrap{opacity:.55;pointer-events:none}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
-<div id="syncBar" aria-hidden="true"></div>
-<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('stale');setTimeout(function(){document.body.classList.remove('stale')},4000)}}catch(e){}</script>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');setTimeout(function(){document.body.classList.remove('wait')},2000)}}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -700,7 +697,7 @@ async function startPrivateSync(){
       fIni();render();
     }else await pushCloud();
   }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
-  finally{window.__synced=true;document.body.classList.remove('stale')}
+  finally{window.__synced=true;document.body.classList.remove('wait')}
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
 
