@@ -397,6 +397,13 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 }
 
 
+
+#syncBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:7000;overflow:hidden;display:none;pointer-events:none}
+#syncBar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,#7dff9b,transparent);animation:sbar 1s ease-in-out infinite}
+@keyframes sbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+body.stale #syncBar{display:block}
+.wrap{transition:opacity .25s}
+body.stale .wrap{opacity:.55;pointer-events:none}
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./supabase-config.js"></script>
@@ -411,7 +418,8 @@ button:active{transform:scale(.95);filter:brightness(.9)}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
-<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.getElementById('login').hidden=true}catch(e){}</script>
+<div id="syncBar" aria-hidden="true"></div>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('stale');setTimeout(function(){document.body.classList.remove('stale')},4000)}}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -692,7 +700,7 @@ async function startPrivateSync(){
       fIni();render();
     }else await pushCloud();
   }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
-  finally{window.__synced=true}
+  finally{window.__synced=true;document.body.classList.remove('stale')}
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
 
@@ -763,17 +771,23 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
 <script>
 
 /* ---- Autenticação segura com Supabase Auth ---- */
-document.addEventListener('DOMContentLoaded',()=>{
+(()=>{
  const L=document.getElementById('login');if(!L)return;const $=id=>document.getElementById(id);
  let mode='in',busy=false,client=null;const msg=t=>{$('lmsg').textContent=t};
- const cfg=window.ORG_FINANCE_CONFIG||{};
- if(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('COLE_AQUI')){
+ function boot(){
+  if(client)return true;
+  const cfg=window.ORG_FINANCE_CONFIG||{};
+  if(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('COLE_AQUI')){
    const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
    client=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
    client.auth.getSession().then(({data})=>{L.hidden=!!data.session});
- }else msg('Configure o arquivo supabase-config.js para habilitar login e sincronização.');
+   return true;
+  }
+  return false;
+ }
+ document.addEventListener('DOMContentLoaded',()=>{if(!boot())msg('Configure o arquivo supabase-config.js para habilitar login e sincronização.')});
  $('lform').onsubmit=async e=>{
-  e.preventDefault();if(busy)return;if(!client){msg('O Supabase ainda não foi configurado.');return}
+  e.preventDefault();if(busy)return;if(!client&&!boot()){msg('Aguarde um instante e tente novamente.');return}
   const email=$('lem').value.trim().toLowerCase(),password=$('lpw').value;
   if(!/^\S+@\S+\.\S+$/.test(email)){msg('Digite um e-mail válido.');return}
   if(password.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');return}
@@ -792,7 +806,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
  const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
-});
+})();
 </script>
 <script>
 /* ---- Reforço da sincronização entre dispositivos (busca mudanças mesmo se o tempo real falhar) ---- */
