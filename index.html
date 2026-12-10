@@ -396,6 +396,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 .topbtns{width:100%;justify-content:center;margin-left:0}
 }
 
+
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./supabase-config.js"></script>
@@ -636,6 +637,9 @@ const syncS=()=>{$('aS').className=$('aS').value==='PENDENTE'?'pend':'paid'};$('
 let diskTm;$('disk').onclick=async()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){ok=false}const t=$('diskT');t.textContent='Salvando…';if(ref){clearTimeout(syncTm);ok=(await pushCloud())&&ok}t.textContent=ok?'Salvo ✓':'Erro ao salvar';clearTimeout(diskTm);diskTm=setTimeout(()=>{t.textContent='Salvar'},2000)};
 $('eye').onclick=()=>{hide=!hide;try{localStorage.setItem('fluxo-caixa-ocultar',hide?'1':'0')}catch(e){}render()};
 const fIni=()=>{$('aIni').value=ini?fmtBR(ini):''};fIni();$('aIni').onchange=()=>{ini=Math.max(-9999999.99,Math.min(9999999.99,parseBR($('aIni').value)||0));fIni();try{localStorage.setItem(KEY2,String(ini))}catch(e){}queueCloud();render(true)};
+$('aIni').addEventListener('input',()=>{const n=parseBR($('aIni').value);ini=Math.max(-9999999.99,Math.min(9999999.99,isNaN(n)?0:n));render(true)});
+$('aIni').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('aIni').setAttribute('enterkeyhint','done');
 $('addb').onclick=()=>{
   const v=parseBR($('aV').value),desc=$('aDesc').value.trim();
   if(!desc||!(v>=0)||!$('aD').value){(!desc?$('aDesc'):!$('aD').value?$('aD'):$('aV')).focus();return}
