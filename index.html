@@ -651,10 +651,13 @@ $('addb').onclick=()=>{
   $('aDesc').value='';$('aV').value='';save();render();
 };
 /* ---- Back-end: banco de dados privado do usuário ---- */
-(()=>{const fab=$('fab'),f=$('addf');
-  fab.onclick=()=>{f.scrollIntoView({block:'center'});try{$('aDesc').focus({preventScroll:true})}catch(e){}};
+(()=>{const fab=$('fab'),f=$('addf');let vis=false,typing=false;
+  const sync=()=>fab.classList.toggle('off',vis||typing);
+  fab.onclick=()=>{typing=true;sync();f.scrollIntoView({block:'center'});try{$('aDesc').focus({preventScroll:true})}catch(e){}typing=f.contains(document.activeElement);sync()};
+  f.addEventListener('focusin',()=>{typing=true;sync()});
+  f.addEventListener('focusout',e=>{if(!f.contains(e.relatedTarget)){typing=false;sync()}});
   document.addEventListener('touchstart',()=>{},{passive:true});
-  if('IntersectionObserver' in window){new IntersectionObserver(es=>{fab.classList.toggle('off',es[0].isIntersecting)},{threshold:.6}).observe(f)}
+  if('IntersectionObserver' in window){new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{threshold:.6}).observe(f)}
 })();
 
 let syncTm=null,lastPush=0,dirty=false,supabaseClient=null,currentUser=null;
