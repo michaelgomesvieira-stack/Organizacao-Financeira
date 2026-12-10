@@ -6,7 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Organização Financeira</title>
 <meta name="claude:search" content="Painel de organização financeira (fluxo de caixa) em português: lança entradas e saídas, mostra saldo, gráficos de barras e rosca por categoria, com filtros. Também chamado de planilha de controle de gastos ou dashboard de finanças pessoais. Visual em azul e roxo, com painel de usuários para o dono.">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://nvyqihcalaicyhpdelgs.supabase.co" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap"></noscript>
 <style>
 :root{--bg:#f2f3fb;--s:#fff;--s2:#eceefa;--bd:rgba(30,34,80,.14);--tx:#1a1d3d;--mu:#5d6390;--in:#12a870;--out:#e0405c;--bal:#c98a00;--ac:#6d4df2;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -387,13 +392,9 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 .topbtns{width:100%;justify-content:center;margin-left:0}
 }
 
-#syncVeil{position:fixed;inset:0;z-index:8000;background:#0D0D9E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 15px Figtree,system-ui,sans-serif}
-#syncVeil[hidden]{display:none}
-#syncVeil i{width:38px;height:38px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:svspin .8s linear infinite}
-@keyframes svspin{to{transform:rotate(360deg)}}
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./supabase-config.js"></script>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -405,8 +406,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
-<div id="syncVeil" role="status" hidden><i aria-hidden="true"></i><span>Atualizando informações…</span></div>
-<script>(function(){var v=document.getElementById('syncVeil');window.hideSyncVeil=function(){v.hidden=true};try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){v.hidden=false;setTimeout(window.hideSyncVeil,8000)}}catch(e){}})();</script>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.getElementById('login').hidden=true}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -657,24 +657,17 @@ function pushCloud(){
     if(error)throw error;dirty=false;setSync('Salvo na nuvem ✓ às '+hhmm());return true;
   }).catch(()=>{setSync('Erro ao salvar na nuvem. Verifique sua conexão.');return false});
 }
-function queueCloud(){dirty=true;if(!supabaseClient||!currentUser)return;clearTimeout(syncTm);syncTm=setTimeout(pushCloud,600)}
+function queueCloud(){dirty=true;if(!supabaseClient||!currentUser)return;clearTimeout(syncTm);syncTm=setTimeout(pushCloud,250)}
 async function startPrivateSync(){
   try{
     const cfg=window.ORG_FINANCE_CONFIG||{};
     if(!window.supabase||!cfg.url||!cfg.anonKey||cfg.url.includes('COLE_AQUI')){setSync('Configure o Supabase para ativar a sincronização.');return}
     const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
-    supabaseClient=window.supabase.createClient(projectUrl,cfg.anonKey);
+    supabaseClient=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error||!session){setSync('Entre na sua conta para sincronizar.');return}
     currentUser=session.user;
-    const {data:remote,error:readError}=await supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
-    if(readError)throw readError;
-    if(remote){
-      window.__lastTs=remote.updated_at;
-      data=Array.isArray(remote.rows)?remote.rows.map(x=>({...x})):data;ini=Number(remote.initial_balance)||0;
-      try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
-      fIni();render();
-    }else await pushCloud();
+    const remoteP=supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
     supabaseClient.channel('finance-'+currentUser.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},payload=>{
         if(dirty||!payload.new)return;
@@ -682,9 +675,18 @@ async function startPrivateSync(){
         try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
         fIni();render();setSync('Sincronizado em tempo real ✓ às '+hhmm());
       }).subscribe(status=>{if(status==='SUBSCRIBED'){setSync('Sincronização em tempo real ativa ✓');if(window.pullCloud)window.pullCloud()}});
-  }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}finally{if(window.hideSyncVeil)window.hideSyncVeil()}
+    const {data:remote,error:readError}=await remoteP;
+    if(readError)throw readError;
+    if(remote){
+      window.__lastTs=remote.updated_at;
+      data=Array.isArray(remote.rows)?remote.rows.map(x=>({...x})):data;ini=Number(remote.initial_balance)||0;
+      try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
+      fIni();render();
+    }else await pushCloud();
+  }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
+  finally{window.__synced=true}
 }
-startPrivateSync();
+document.addEventListener('DOMContentLoaded',startPrivateSync);
 
 render();
 let barW=0;const onSize=()=>{const w=$('bars').clientWidth;if(w!==barW){barW=w;renderBars()}};
@@ -750,14 +752,14 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
 <script>
 
 /* ---- Autenticação segura com Supabase Auth ---- */
-(()=>{
+document.addEventListener('DOMContentLoaded',()=>{
  const L=document.getElementById('login');if(!L)return;const $=id=>document.getElementById(id);
  let mode='in',busy=false,client=null;const msg=t=>{$('lmsg').textContent=t};
  const cfg=window.ORG_FINANCE_CONFIG||{};
  if(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('COLE_AQUI')){
    const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
-   client=window.supabase.createClient(projectUrl,cfg.anonKey);
-   client.auth.getSession().then(({data})=>{if(data.session)L.hidden=true;});
+   client=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
+   client.auth.getSession().then(({data})=>{L.hidden=!!data.session});
  }else msg('Configure o arquivo supabase-config.js para habilitar login e sincronização.');
  $('lform').onsubmit=async e=>{
   e.preventDefault();if(busy)return;if(!client){msg('O Supabase ainda não foi configurado.');return}
@@ -779,14 +781,14 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
  const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
-})();
+});
 </script>
 <script>
 /* ---- Reforço da sincronização entre dispositivos (busca mudanças mesmo se o tempo real falhar) ---- */
 (()=>{
  let busy=false;
  window.pullCloud=async function(){
-  if(busy||!supabaseClient||!currentUser||dirty)return;
+  if(busy||!window.__synced||!supabaseClient||!currentUser||dirty)return;
   const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
   busy=true;
   try{
