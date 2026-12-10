@@ -791,12 +791,12 @@ if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSiz
   try{
    if(mode==='up'){
     const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
-    if(data.session){L.hidden=true;location.reload()}else msg('Conta criada! Verifique seu e-mail para confirmar o cadastro.');
+    if(data.session){$('lbtn').textContent='Entrando…';location.reload()}else msg('Conta criada! Verifique seu e-mail para confirmar o cadastro.');
    }else{
     const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
-    L.hidden=true;location.reload();
+    $('lbtn').textContent='Entrando…';location.reload();
    }
-  }catch(err){msg(err.message||'Não foi possível autenticar.')}
+  }catch(err){$('lbtn').textContent=mode==='up'?'Criar conta':'Entrar';msg(err.message||'Não foi possível autenticar.')}
   finally{busy=false;$('lbtn').disabled=false}
  };
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
