@@ -785,7 +785,7 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
   const i=e.target.closest('.umi');if(!i)return;const v=i.value||null;msg.textContent='Salvando…';
   const {error}=await supabaseClient.from('app_users').update({mensalidade:v}).eq('user_id',i.dataset.id);
   if(error){console.error(error);paint();msg.textContent='Não foi possível salvar a data.';return}
-  const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='Mensalidade salva ✓';
+  const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='';
  });
  function cachedEmail(){try{for(const k of Object.keys(localStorage)){if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.email)return String(u.email).toLowerCase()}}}catch(e){}return ''}
  document.addEventListener('DOMContentLoaded',()=>{const a=String((window.ORG_FINANCE_CONFIG||{}).adminEmail||'').trim().toLowerCase();if(a&&cachedEmail()===a){admin=true;btn.hidden=false}});
