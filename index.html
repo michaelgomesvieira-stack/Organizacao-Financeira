@@ -409,6 +409,13 @@ button:active{transform:scale(.95);filter:brightness(.9)}
   #addf .dateField>span{display:block;position:absolute;top:0;line-height:32px}
   #addf .clearDate{position:absolute;right:0;top:0;padding:4px}
 }
+#alertOpen{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:38px}
+#alertDlg{width:min(420px,92vw);padding:20px;border:1px solid var(--bd);border-radius:18px;background:var(--s);color:var(--tx);font:inherit}
+#alertDlg::backdrop{background:rgba(5,8,35,.65)}
+#alertDlg p{font-size:14px;line-height:1.5}
+#alertDlg select{width:100%;min-width:0;margin-top:6px;font-size:16px;text-overflow:ellipsis}
+#alertDlg form{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#alertDlg button:disabled{opacity:.5}
 body.wait .wrap{visibility:hidden}
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -472,7 +479,16 @@ body.wait .wrap{visibility:hidden}
   </div>
 
   <div class="panel">
-    <div class="lh"><h2>Lançamentos</h2></div>
+    <div class="lh"><h2>Lançamentos</h2><button type="button" id="alertOpen" class="chip" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 9h18c0-3-3-3-3-9M10 21q2 2 4 0"/></svg>Alertas</button></div>
+    <dialog id="alertDlg" aria-labelledby="alertTitle">
+      <h2 id="alertTitle">Alertas no calendário</h2>
+      <p>Receba avisos às <b>8h de Fortaleza</b> na véspera e no dia do vencimento. Horários que já passaram ficam de fora.</p>
+      <label for="alertItems">Lançamento pendente</label>
+      <select id="alertItems"></select>
+      <p>Importe o arquivo uma vez por lançamento. O evento inclui a descrição, sem o valor. Se pagar ou mudar a data, ajuste também no calendário.</p>
+      <p role="status" id="alertInfo"></p>
+      <form method="dialog"><button class="chip">Fechar</button><button type="button" class="btn" id="alertSave">Baixar .ics</button></form>
+    </dialog>
     <div class="add" id="addf">
       <div class="fld dateField"><span>Data</span><input type="date" id="aD" aria-label="Data"><button type="button" class="clearDate" aria-label="Limpar data do novo lançamento">Limpar</button></div>
       <label class="fld"><span>Tipo</span><select id="aT" aria-label="Tipo"><option>ENTRADA</option><option>SAÍDA</option></select></label>
@@ -697,6 +713,58 @@ $('addb').onclick=()=>{
 })();
 
 let syncTm=null,lastPush=0,dirty=false,supabaseClient=null,currentUser=null;
+// Eventos avulsos, sem enviar dados a um serviço de calendário.
+function calendarEvent(row,now=new Date()){
+  const stamp=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const day=row.d.replace(/-/g,'');
+  const title=(row.t==='ENTRADA'?'A receber':'A pagar')+' — '+(row.desc||'Sem descrição');
+  const safe=title.replace(/\\/g,'\\\\').replace(/[\r\n\x00-\x1f]+/g,' ').replace(/[,;]/g,'\\$&');
+  const id=String(row.id).replace(/[^a-zA-Z0-9_-]/g,'');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Organizacao Financeira//Alertas//PT-BR',
+    'BEGIN:VEVENT','UID:'+id+'@organizacao-financeira','DTSTAMP:'+stamp,
+    'DTSTART:'+day+'T110000Z','DTEND:'+day+'T111500Z','TRANSP:TRANSPARENT','CLASS:PRIVATE','SUMMARY:'+safe];
+  for(const trigger of ['-P1D','PT0S']){
+    lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:'+trigger,'DESCRIPTION:'+safe,'END:VALARM');
+  }
+  lines.push('END:VEVENT','END:VCALENDAR');
+  const encoder=new TextEncoder();
+  return lines.map(line=>{
+    let result='',size=0;
+    for(const c of line){
+      const bytes=encoder.encode(c).length;
+      if(size+bytes>75){result+='\r\n ';size=1}
+      result+=c;size+=bytes;
+    }
+    return result;
+  }).join('\r\n')+'\r\n';
+}
+function upcoming(now){
+  const cutoff=new Date(now.getTime()-3*3600000).toISOString().slice(0,10);
+  return data.filter(r=>r.s==='PENDENTE'&&r.d>=cutoff&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)&&Date.parse(r.d+'T11:00:00Z')>now.getTime())
+    .sort((a,b)=>a.d.localeCompare(b.d));
+}
+$('alertOpen').onclick=()=>{
+  const options=$('alertItems');
+  options.replaceChildren();
+  const items=currentUser?upcoming(new Date()):[];
+  for(const r of items){
+    const kind=r.t==='ENTRADA'?'A receber':'A pagar';
+    options.add(new Option(r.d.split('-').reverse().join('/')+' · '+kind+' · '+r.desc+(hide?'':' · '+brl(r.v)),String(r.id)));
+  }
+  options.disabled=$('alertSave').disabled=!items.length;
+  $('alertInfo').textContent=!currentUser?'Aguarde a conexão com sua conta.':items.length?'':'Nenhuma pendência com aviso futuro às 8h.';
+  $('alertDlg').showModal();
+};
+$('alertSave').onclick=()=>{
+  const row=upcoming(new Date()).find(r=>String(r.id)===$('alertItems').value);
+  if(!row||!currentUser){$('alertInfo').textContent='A lista mudou. Feche e abra os alertas novamente.';return}
+  const blob=new Blob([calendarEvent(row)],{type:'text/calendar;charset=utf-8'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download='vencimento-'+row.d+'.ics';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  $('alertInfo').textContent='Abra o arquivo .ics e confirme os avisos no Calendário. No iPhone, você também pode importar o anexo pelo Mail.';
+};
 const setSync=m=>{const n=$('syncN');if(n)n.textContent=m};
 const hhmm=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 function pushCloud(){
