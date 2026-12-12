@@ -379,6 +379,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 .ucnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#26C901;color:#06281b;font:700 11px/18px Figtree,sans-serif;text-align:center}
 #usersDlg .uwho b{text-transform:none}
+#usersDlg .uwho .adminLabel{display:block;margin-bottom:4px;font-size:14px;font-weight:700;color:#fff;text-transform:none}
 #usersDlg .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#26C901;box-shadow:0 0 0 4px rgba(38,201,1,.25)}
 .umens{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:132px;padding:9px 14px;border-radius:12px;background:#fff;color:#000099;font:700 14px/1.2 Figtree,sans-serif;text-align:center;cursor:pointer;overflow:hidden}
 .umens em{font-style:normal;font-weight:600;font-size:12px;opacity:.75}
@@ -769,7 +770,7 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
   list.innerHTML=rows.map(r=>{
    const isLate=overdue(r),isOn=!!online[r.user_id];
    const st=isOn?'<span class="on">Online</span>':'Offline';
-   return '<div class="urow"><div class="uwho"><b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
+   return '<div class="urow"><div class="uwho">'+(isAdmin(r)?'<span class="adminLabel">Admin:</span>':'')+'<b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
     +(isAdmin(r)?'':'<div><label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label>'+(r.mensalidade?'<button type="button" class="clearDate" aria-label="Limpar data da mensalidade de '+esc(r.email)+'">Limpar</button>':'')+'</div>')+'</div>';
   }).join('');
  }
