@@ -400,6 +400,14 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 
 
+.clearDate{display:none}
+@media(max-width:700px),(pointer:coarse){
+  .clearDate,#usersDlg .clearDate{display:block;margin:auto;padding:5px 10px;min-height:32px;background:transparent;border:0;color:var(--tx);font:600 13px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
+  #usersDlg .clearDate{color:#fff}
+  #addf .dateField{position:relative;padding-top:32px}
+  #addf .dateField>span{display:block;position:absolute;top:0;line-height:32px}
+  #addf .clearDate{position:absolute;right:0;top:0;padding:4px}
+}
 body.wait .wrap{visibility:hidden}
 </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -465,7 +473,7 @@ body.wait .wrap{visibility:hidden}
   <div class="panel">
     <div class="lh"><h2>Lançamentos</h2></div>
     <div class="add" id="addf">
-      <label class="fld"><span>Data</span><input type="date" id="aD" aria-label="Data"></label>
+      <div class="fld dateField"><span>Data</span><input type="date" id="aD" aria-label="Data"><button type="button" class="clearDate" aria-label="Limpar data do novo lançamento">Limpar</button></div>
       <label class="fld"><span>Tipo</span><select id="aT" aria-label="Tipo"><option>ENTRADA</option><option>SAÍDA</option></select></label>
       <label class="fld full"><span>Descrição</span><input id="aDesc" list="dl" placeholder="Descrição (ex.: CLT)" aria-label="Descrição"></label>
       <label class="fld"><span>Valor (R$)</span><input type="text" inputmode="decimal" class="brl" id="aV" placeholder="Valor R$" aria-label="Valor" autocomplete="off"></label>
@@ -591,7 +599,7 @@ function renderDonut(rows){PAL=PALS[tab];
 }
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
-  return `<tr data-id="${r.id}" data-t="${r.t}"><td><input type="date" data-f="d" value="${esc(r.d)}"></td>`+
+  return `<tr data-id="${r.id}" data-t="${r.t}"><td><input type="date" data-f="d" value="${esc(r.d)}"><button type="button" class="clearDate" aria-label="Limpar data para escolher outra">Limpar</button></td>`+
    `<td><select data-f="t" class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td><input data-f="desc" list="dl" value="${esc(r.desc)}"></td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
@@ -623,6 +631,7 @@ $('qx').onclick=()=>{$('q').value='';Q='';$('qx').hidden=true;renderTable(data.f
 $('tb').addEventListener('change',e=>{
   const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
   const r=data.find(x=>x.id==tr.dataset.id);if(!r)return;
+  if(f==='d'&&!e.target.value&&matchMedia('(max-width:700px),(pointer:coarse)').matches){e.target.value=r.d;return}
   r[f]=f==='v'?Math.max(0,parseBR(e.target.value)||0):e.target.value;if(f==='v')e.target.value=fmtBR(r.v);
   if(f==='d'&&!r.d){r.d=new Date().toISOString().slice(0,10);e.target.value=r.d}
   if(f==='t'){const c=r.t==='ENTRADA'?'in-t':'out-t';e.target.className=c;tr.dataset.t=r.t;tr.querySelector('td.num').className='num '+c}
@@ -633,6 +642,25 @@ $('tb').addEventListener('change',e=>{
 $('tb').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;
   const id=e.target.closest('tr').dataset.id;data=data.filter(x=>x.id!=id);save();render();
+});
+document.addEventListener('click',e=>{
+  const button=e.target.closest('.clearDate');
+  if(!button)return;
+  const input=button.parentElement.querySelector('input[type=date]');
+  if(!input.value)return;
+  const previous=input.value;
+  input.value='';
+  if(input.dataset.f==='d'){
+    // Lançamentos salvos exigem data. Cancelar mantém o valor original.
+    const restore=()=>{if(!input.value)input.value=previous;input.removeEventListener('blur',restore);input.removeEventListener('cancel',restore)};
+    input.addEventListener('blur',restore);
+    input.addEventListener('cancel',restore);
+    input.focus();
+    try{input.showPicker?.()}catch(_){}
+    return;
+  }
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dispatchEvent(new Event('change',{bubbles:true}));
 });
 $('aD').value=new Date().toISOString().slice(0,10);
 const syncT=()=>{const e=$('aT').value==='ENTRADA';$('aT').className=e?'in-t':'out-t';const c=e?'var(--in)':'var(--out)';$('addb').style.background='color-mix(in srgb,'+(e?'var(--in)':'var(--out)')+' 30%,transparent)';$('addb').style.border='1.5px solid '+c;$('addb').style.color='var(--tx)'};
@@ -738,7 +766,7 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
    const isLate=r.mensalidade&&r.mensalidade<today(),isOn=!!online[r.user_id];
    const st=isOn?'<span class="on">Online</span>':'Offline';
    return '<div class="urow"><div class="uwho"><b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
-    +'<label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label></div>';
+    +'<div><label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label>'+(r.mensalidade?'<button type="button" class="clearDate" aria-label="Limpar data da mensalidade de '+esc(r.email)+'">Limpar</button>':'')+'</div></div>';
   }).join('');
  }
  async function load(){
@@ -751,7 +779,7 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
  list.addEventListener('change',async e=>{
   const i=e.target.closest('.umi');if(!i)return;const v=i.value||null;msg.textContent='Salvando…';
   const {error}=await supabaseClient.from('app_users').update({mensalidade:v}).eq('user_id',i.dataset.id);
-  if(error){console.error(error);msg.textContent='Não foi possível salvar a data.';return}
+  if(error){console.error(error);paint();msg.textContent='Não foi possível salvar a data.';return}
   const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='Mensalidade salva ✓';
  });
  function cachedEmail(){try{for(const k of Object.keys(localStorage)){if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.email)return String(u.email).toLowerCase()}}}catch(e){}return ''}
