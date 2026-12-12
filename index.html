@@ -759,14 +759,18 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
  const br=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
  const today=()=>new Date().toLocaleDateString('sv-SE');
  function paint(){
-  const on=Object.keys(online).length,late=rows.filter(r=>r.mensalidade&&r.mensalidade<today()).length;
+  const adminEmail=String(window.ORG_FINANCE_CONFIG?.adminEmail||'').trim().toLowerCase();
+  const isAdmin=r=>adminEmail && String(r.email||'').trim().toLowerCase()===adminEmail;
+  const date=today();
+  const overdue=r=>!isAdmin(r)&&r.mensalidade&&r.mensalidade<date;
+  const on=Object.keys(online).length,late=rows.filter(overdue).length;
   cnt.textContent=on;$('uTot').textContent=rows.length;$('uAt').textContent=on;$('uBl').textContent=late;
   if(!rows.length){list.innerHTML='<p>Nenhum usuário cadastrado ainda.</p>';return}
   list.innerHTML=rows.map(r=>{
-   const isLate=r.mensalidade&&r.mensalidade<today(),isOn=!!online[r.user_id];
+   const isLate=overdue(r),isOn=!!online[r.user_id];
    const st=isOn?'<span class="on">Online</span>':'Offline';
    return '<div class="urow"><div class="uwho"><b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
-    +'<div><label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label>'+(r.mensalidade?'<button type="button" class="clearDate" aria-label="Limpar data da mensalidade de '+esc(r.email)+'">Limpar</button>':'')+'</div></div>';
+    +(isAdmin(r)?'':'<div><label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label>'+(r.mensalidade?'<button type="button" class="clearDate" aria-label="Limpar data da mensalidade de '+esc(r.email)+'">Limpar</button>':'')+'</div>')+'</div>';
   }).join('');
  }
  async function load(){
