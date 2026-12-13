@@ -410,7 +410,9 @@ button:active{transform:scale(.95);filter:brightness(.9)}
   #addf .dateField>span{display:block;position:absolute;top:0;line-height:32px}
   #addf .clearDate{position:absolute;right:0;top:0;padding:4px}
 }
-#alertOpen{justify-content:center;padding:3px 6px;min-width:34px;align-self:stretch}
+.topbtns>button{box-sizing:border-box;height:30px;align-items:center;justify-content:center}
+.topbtns>button:not([hidden]){display:inline-flex}
+#alertOpen{padding:3px 6px;min-width:34px}
 #alertDlg{width:min(420px,92vw);padding:20px;border:1px solid var(--bd);border-radius:18px;background:var(--s);color:var(--tx);font:inherit}
 #alertDlg::backdrop{background:rgba(5,8,35,.65)}
 #alertDlg p{font-size:14px;line-height:1.5}
