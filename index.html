@@ -404,7 +404,10 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 .clearDate{display:none}
 @media(max-width:700px),(pointer:coarse){
-  .clearDate,#usersDlg .clearDate{display:block;margin:auto;padding:5px 10px;min-height:32px;background:transparent;border:0;color:var(--tx);font:600 13px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
+  .tw table td{vertical-align:middle}
+  .tw table td input,.tw table td select{display:block;margin-inline:auto;text-align:center;text-align-last:center}
+  .tw table td input[type=date]::-webkit-date-and-time-value{width:100%;margin:0;text-align:center}
+  #usersDlg .clearDate{display:block;margin:auto;padding:5px 10px;min-height:32px;background:transparent;border:0;color:var(--tx);font:600 13px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
   #usersDlg .clearDate{color:#fff}
 }
 .topbtns>button{box-sizing:border-box;height:30px;align-items:center;justify-content:center}
@@ -630,7 +633,7 @@ function renderDonut(rows){PAL=PALS[tab];
 }
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
-  return `<tr data-id="${r.id}" data-t="${r.t}"><td><input type="date" data-f="d" value="${esc(r.d)}"><button type="button" class="clearDate" aria-label="Limpar data para escolher outra">Limpar</button></td>`+
+  return `<tr data-id="${r.id}" data-t="${r.t}"><td><input type="date" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td><input data-f="desc" list="dl" value="${esc(r.desc)}"></td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
@@ -679,17 +682,7 @@ document.addEventListener('click',e=>{
   if(!button)return;
   const input=button.parentElement.querySelector('input[type=date]');
   if(!input.value)return;
-  const previous=input.value;
   input.value='';
-  if(input.dataset.f==='d'){
-    // Lançamentos salvos exigem data. Cancelar mantém o valor original.
-    const restore=()=>{if(!input.value)input.value=previous;input.removeEventListener('blur',restore);input.removeEventListener('cancel',restore)};
-    input.addEventListener('blur',restore);
-    input.addEventListener('cancel',restore);
-    input.focus();
-    try{input.showPicker?.()}catch(_){}
-    return;
-  }
   input.dispatchEvent(new Event('input',{bubbles:true}));
   input.dispatchEvent(new Event('change',{bubbles:true}));
 });
