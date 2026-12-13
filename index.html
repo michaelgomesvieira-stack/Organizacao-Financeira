@@ -576,7 +576,7 @@ function chips(el,items,set,fmt){
 }
 function renderFilters(){
   chips($('fMes'),MES.map((_,i)=>i),F.m,i=>MES[i]);
-  const ys=[...new Set([2027,...data.map(yr)])].filter(y=>y&&y!==2026).sort();
+  const ys=[...new Set([2026,2027,...data.map(yr)])].filter(Boolean).sort((a,b)=>a-b);
   chips($('fAno'),ys,F.y);
   chips($('fTipo'),['ENTRADA','SAÍDA'],F.t,t=>t==='ENTRADA'?'Entradas':'Saídas');
   chips($('fSt'),['PENDENTE','PAGO'],F.s,s=>s==='PAGO'?'Pago':'Pendentes');
