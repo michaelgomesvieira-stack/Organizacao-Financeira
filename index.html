@@ -410,7 +410,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
   #addf .dateField>span{display:block;position:absolute;top:0;line-height:32px}
   #addf .clearDate{position:absolute;right:0;top:0;padding:4px}
 }
-#alertOpen{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:38px}
+#alertOpen{justify-content:center;padding:3px 6px;min-width:34px;align-self:stretch}
 #alertDlg{width:min(420px,92vw);padding:20px;border:1px solid var(--bd);border-radius:18px;background:var(--s);color:var(--tx);font:inherit}
 #alertDlg::backdrop{background:rgba(5,8,35,.65)}
 #alertDlg p{font-size:14px;line-height:1.5}
@@ -438,7 +438,7 @@ body.wait .wrap{visibility:hidden}
 <div class="wrap">
   <div class="top">
     <div><h1>Organização Financeira</h1></div>
-    <div class="topbtns"><button class="link" id="clr" type="button">Limpar filtros</button><button class="eye" id="disk" type="button" title="Salvar alterações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span id="diskT">Salvar</span></button><button class="eye" id="usersBtn" type="button" title="Usuários" aria-label="Abrir painel de usuários" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.6a7 7 0 0 1 11.6 0"/></svg><span id="usersCnt" class="ucnt">0</span></button><button class="eye" id="logoutBtn" type="button" title="Sair da conta" aria-label="Sair da conta" onclick="try{sessionStorage.removeItem('fc-auth')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
+    <div class="topbtns"><button type="button" id="alertOpen" class="eye" aria-label="Alertas" title="Alertas" aria-controls="alertDlg" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFD600" stroke="#523E00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 9h18c0-3-3-3-3-9M10 21q2 2 4 0"/></svg></button><button class="link" id="clr" type="button">Limpar filtros</button><button class="eye" id="disk" type="button" title="Salvar alterações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span id="diskT">Salvar</span></button><button class="eye" id="usersBtn" type="button" title="Usuários" aria-label="Abrir painel de usuários" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.6a7 7 0 0 1 11.6 0"/></svg><span id="usersCnt" class="ucnt">0</span></button><button class="eye" id="logoutBtn" type="button" title="Sair da conta" aria-label="Sair da conta" onclick="try{sessionStorage.removeItem('fc-auth')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
   </div>
 
   <div class="kpis">
@@ -481,7 +481,7 @@ body.wait .wrap{visibility:hidden}
   </div>
 
   <div class="panel">
-    <div class="lh"><h2>Lançamentos</h2><button type="button" id="alertOpen" class="chip" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="#FFD600" stroke="#523E00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 9h18c0-3-3-3-3-9M10 21q2 2 4 0"/></svg>Alertas</button></div>
+    <div class="lh"><h2>Lançamentos</h2></div>
     <dialog id="alertDlg" aria-labelledby="alertTitle">
       <h2 id="alertTitle">Alertas automáticos</h2>
       <p>Às <b>8h de Fortaleza</b>, receba um resumo das contas pendentes de hoje e amanhã, mesmo com o aplicativo fechado. As notificações mostram apenas as quantidades.</p>
