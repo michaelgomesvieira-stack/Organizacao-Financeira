@@ -488,7 +488,7 @@ body.wait .wrap{visibility:hidden}
       <h2 id="alertTitle">Alertas automáticos</h2>
       <p>Às <b>8h de Fortaleza</b>, receba um resumo das contas pendentes de hoje e amanhã, mesmo com o aplicativo fechado. As notificações mostram apenas as quantidades.</p>
       <p id="pushInfo" role="status"></p>
-      <button class="btn" id="pushToggle" type="button" disabled>Ativar alertas</button>
+      <button class="btn" id="pushToggle" type="button" disabled>Verificando…</button>
       <p>Ao sair da conta, ative novamente no próximo acesso.</p>
       <details id="calendarExport"><summary>Calendário manual (.ics)</summary>
       <p>Receba avisos às <b>8h de Fortaleza</b> na véspera e no dia do vencimento. Horários que já passaram ficam de fora.</p>
@@ -760,16 +760,28 @@ async function pushCall(action,subscription){
   return result;
 }
 const pushToggle=$('pushToggle'),pushInfo=$('pushInfo');
-let pushReg,pushSub,pushKey,pushActive=false;
+let pushReg,pushSub,pushKey,pushActive=null,pushBusy=false,pushChecked=0,pushOwner;
+async function loadPushKey(){
+  if(pushKey)return;
+  const {publicKey}=await pushCall('key');
+  pushKey=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+}
 function pushState(active){
   pushActive=active;
+  pushOwner=currentUser.id;
+  pushChecked=Date.now();
+  pushStateFromCache();
+}
+function pushStateFromCache(){
+  const active=pushActive;
   pushInfo.textContent=active?'Alertas ativos neste aparelho.':'Alertas desativados neste aparelho.';
   pushToggle.textContent=active?'Desativar alertas':'Ativar alertas';
   pushToggle.disabled=false;
 }
 async function preparePush(){
+  if(pushBusy)return;
   pushToggle.disabled=true;
-  pushToggle.textContent='Ativar alertas';
+  pushToggle.textContent='Indisponível';
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
     pushInfo.textContent='No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra pelo ícone, entre na sua conta e volte a Alertas.';
@@ -781,23 +793,54 @@ async function preparePush(){
   if(Notification.permission==='denied'){
     pushInfo.textContent='Permita as notificações nos ajustes do aparelho e abra Alertas novamente.';return;
   }
-  pushInfo.textContent='Conferindo este aparelho…';
+  if(!currentUser){
+    pushInfo.textContent='Aguarde a conexão com sua conta.';return;
+  }
+  const known=pushOwner===currentUser.id&&pushActive!==null&&(!pushActive||Notification.permission==='granted');
+  if(known&&Date.now()-pushChecked<60000){
+    pushStateFromCache();
+    return;
+  }
+  pushBusy=true;
+  if(known){
+    pushStateFromCache();
+    pushToggle.disabled=true;
+  }else{
+    pushInfo.textContent='Conferindo este aparelho…';
+    pushToggle.textContent='Verificando…';
+  }
   try{
-    await navigator.serviceWorker.register('./finance-sw.js',{scope:'./'});
-    pushReg=await navigator.serviceWorker.ready;
+    if(!pushReg){
+      await navigator.serviceWorker.register('./finance-sw.js',{scope:'./'});
+      pushReg=await navigator.serviceWorker.ready;
+    }
     pushSub=await pushReg.pushManager.getSubscription();
-    const {publicKey}=await pushCall('key');
-    pushKey=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-    pushState(!!pushSub&&(await pushCall('status',pushSub)).active);
-  }catch{pushInfo.textContent='Não foi possível conferir os alertas. Verifique a conexão e reabra esta janela.'}
+    if(pushSub){
+      const {active}=await pushCall('status',pushSub);
+      if(typeof active!=='boolean')throw Error('status');
+      pushState(active);
+    }else{
+      await loadPushKey();
+      pushState(false);
+    }
+  }catch{
+    pushChecked=0;
+    pushToggle.textContent='Indisponível';
+    pushInfo.textContent='Não foi possível conferir os alertas. Verifique a conexão e reabra esta janela.';
+  }finally{pushBusy=false}
 }
 pushToggle.onclick=async()=>{
+  if(pushBusy||pushToggle.disabled)return;
+  pushBusy=true;
   pushToggle.disabled=true;
   try{
     if(pushActive){
       await pushCall('off',pushSub);
+      pushKey=pushKey||pushSub.options?.applicationServerKey;
       await pushSub.unsubscribe();
       pushSub=null;
+      pushActive=null;
+      await loadPushKey();
       pushState(false);
     }else{
       if(!pushSub)pushSub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey});
@@ -806,8 +849,10 @@ pushToggle.onclick=async()=>{
     }
   }catch{
     pushInfo.textContent=Notification.permission==='denied'?'Permita as notificações nos ajustes do aparelho.':'Não foi possível alterar os alertas. Tente novamente.';
-    pushToggle.disabled=false;
-  }
+    pushChecked=0;
+    pushToggle.disabled=true;
+    pushToggle.textContent='Reabra os alertas';
+  }finally{pushBusy=false}
 };
 async function stopDevicePush(){
   if(!('serviceWorker' in navigator))return;
@@ -862,6 +907,7 @@ async function startPrivateSync(){
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error||!session){setSync('Entre na sua conta para sincronizar.');return}
     currentUser=session.user;
+    if(window.Notification?.permission==='granted')preparePush();
     const remoteP=supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
     supabaseClient.channel('finance-'+currentUser.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},payload=>{
