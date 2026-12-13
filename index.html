@@ -700,7 +700,35 @@ $('aD').value=new Date().toISOString().slice(0,10);
 const syncT=()=>{const e=$('aT').value==='ENTRADA';$('aT').className=e?'in-t':'out-t';const c=e?'var(--in)':'var(--out)';$('addb').style.background='color-mix(in srgb,'+(e?'var(--in)':'var(--out)')+' 30%,transparent)';$('addb').style.border='1.5px solid '+c;$('addb').style.color='var(--tx)'};
 $('aT').onchange=syncT;syncT();
 const syncS=()=>{$('aS').className=$('aS').value==='PENDENTE'?'pend':'paid'};$('aS').onchange=syncS;syncS();
-let diskTm;$('disk').onclick=async()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){ok=false}const t=$('diskT');t.textContent='Salvando…';if(ref){clearTimeout(syncTm);ok=(await pushCloud())&&ok}t.textContent=ok?'Salvo ✓':'Erro ao salvar';clearTimeout(diskTm);diskTm=setTimeout(()=>{t.textContent='Salvar'},2000)};
+let diskTm;
+$('disk').onclick=async()=>{
+  const button=$('disk'),label=$('diskT');
+  if(button.disabled)return;
+  clearTimeout(diskTm);
+  button.disabled=true;
+  label.textContent='Salvando…';
+  let local=false,cloud=false,timer;
+  try{
+    try{
+      localStorage.setItem(KEY,JSON.stringify(data));
+      localStorage.setItem(KEY2,String(ini));
+      local=true;
+    }catch{}
+    if(supabaseClient&&currentUser&&window.__synced){
+      clearTimeout(syncTm);
+      cloud=await Promise.race([pushCloud(),new Promise(resolve=>{
+        timer=setTimeout(()=>resolve(false),12000);
+      })]);
+    }
+  }catch{cloud=false}
+  finally{
+    clearTimeout(timer);
+    button.disabled=false;
+    label.textContent=cloud?'Salvo ✓':local?'Salvo localmente':'Erro ao salvar';
+    if(!cloud)setSync(local?'Salvo neste aparelho. Sincronização não confirmada.':'Não foi possível confirmar o salvamento. Tente novamente.');
+    diskTm=setTimeout(()=>{label.textContent='Salvar'},2000);
+  }
+};
 $('eye').onclick=()=>{hide=!hide;try{localStorage.setItem('fluxo-caixa-ocultar',hide?'1':'0')}catch(e){}render()};
 const fIni=()=>{$('aIni').value=ini?fmtBR(ini):''};fIni();$('aIni').onchange=()=>{ini=Math.max(-9999999.99,Math.min(9999999.99,parseBR($('aIni').value)||0));fIni();try{localStorage.setItem(KEY2,String(ini))}catch(e){}queueCloud();render(true)};
 $('aIni').addEventListener('input',()=>{const n=parseBR($('aIni').value);ini=Math.max(-9999999.99,Math.min(9999999.99,isNaN(n)?0:n));render(true)});
