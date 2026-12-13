@@ -404,7 +404,13 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 
 
-.clearDate{display:none}
+.clearDate,.rowDateText{display:none}
+@media(max-width:900px) and (pointer:coarse){
+  .tw td.rowDate{position:relative}
+  .tw td.rowDate .rowDateText{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;white-space:nowrap;font:400 16px/1.2 Figtree,sans-serif}
+  .tw td.rowDate input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+  .tw td.rowDate:focus-within{outline:2px solid var(--ac);outline-offset:-2px}
+}
 @media(max-width:700px),(pointer:coarse){
   .tw table td{vertical-align:middle}
   .tw table td input,.tw table td select{display:block;margin-inline:auto;text-align:center;text-align-last:center}
@@ -633,9 +639,14 @@ function renderDonut(rows){PAL=PALS[tab];
   $('donut').innerHTML=`<div class="donut"><svg viewBox="0 0 150 150" role="img" aria-label="Distribuição">${arcs}<text x="75" y="70" text-anchor="middle" style="font-size:15px;fill:light-dark(#000,#fff)">Total</text><text x="75" y="91" text-anchor="middle" style="font-size:${Math.min(17,Math.floor(145/brl(tot).length*10)/10)}px;font-weight:700;fill:var(--tx)">${brl(tot)}</text></svg>`+
    `<ul>${e.slice(0,pend?e.length:8).map(([k,v],i)=>`<li><span><i style="background:${col[i]||PAL[i%PAL.length]}"></i>${esc(lab(k))}</span><b>${brl(v)}</b></li>`).join('')}</ul></div>`+(pend?pendSum(sel):'');
 }
+function rowDateText(d){
+  const [year,month,day]=String(d||'').split('-');
+  const name=MES[Number(month)-1];
+  return day&&name?Number(day)+' de '+name.toLowerCase()+'. de '+year:'';
+}
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
-  return `<tr data-id="${r.id}" data-t="${r.t}"><td><input type="date" data-f="d" value="${esc(r.d)}"></td>`+
+  return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td><input data-f="desc" list="dl" value="${esc(r.desc)}"></td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
@@ -670,6 +681,7 @@ $('tb').addEventListener('change',e=>{
   if(f==='d'&&!e.target.value&&matchMedia('(max-width:700px),(pointer:coarse)').matches){e.target.value=r.d;return}
   r[f]=f==='v'?Math.max(0,parseBR(e.target.value)||0):e.target.value;if(f==='v')e.target.value=fmtBR(r.v);
   if(f==='d'&&!r.d){r.d=new Date().toISOString().slice(0,10);e.target.value=r.d}
+  if(f==='d')tr.querySelector('.rowDateText').textContent=rowDateText(r.d);
   if(f==='t'){const c=r.t==='ENTRADA'?'in-t':'out-t';e.target.className=c;tr.dataset.t=r.t;tr.querySelector('td.num').className='num '+c}
   if(f==='s')e.target.className=r.s==='PENDENTE'?'pend':'paid';
   tr.querySelector('.mc').textContent=MES[mo(r)]+'/'+yr(r);
