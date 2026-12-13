@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="manifest" href="./finance.webmanifest">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -415,6 +416,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #alertDlg p{font-size:14px;line-height:1.5}
 #alertDlg select{width:100%;min-width:0;margin-top:6px;font-size:16px;text-overflow:ellipsis}
 #alertDlg form{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#alertDlg summary{cursor:pointer}#alertDlg button{min-height:40px}#pushToggle{width:100%}#alertDlg form{margin-top:12px}
 #alertDlg button:disabled{opacity:.5}
 body.wait .wrap{visibility:hidden}
 </style>
@@ -481,13 +483,19 @@ body.wait .wrap{visibility:hidden}
   <div class="panel">
     <div class="lh"><h2>Lançamentos</h2><button type="button" id="alertOpen" class="chip" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="#FFD600" stroke="#523E00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 9h18c0-3-3-3-3-9M10 21q2 2 4 0"/></svg>Alertas</button></div>
     <dialog id="alertDlg" aria-labelledby="alertTitle">
-      <h2 id="alertTitle">Alertas no calendário</h2>
+      <h2 id="alertTitle">Alertas automáticos</h2>
+      <p>Às <b>8h de Fortaleza</b>, receba um resumo das contas pendentes de hoje e amanhã, mesmo com o aplicativo fechado. As notificações mostram apenas as quantidades.</p>
+      <p id="pushInfo" role="status"></p>
+      <button class="btn" id="pushToggle" type="button" disabled>Ativar alertas</button>
+      <p>Ao sair da conta, ative novamente no próximo acesso.</p>
+      <details id="calendarExport"><summary>Calendário manual (.ics)</summary>
       <p>Receba avisos às <b>8h de Fortaleza</b> na véspera e no dia do vencimento. Horários que já passaram ficam de fora.</p>
       <label for="alertItems">Lançamento pendente</label>
       <select id="alertItems"></select>
       <p>Importe o arquivo uma vez por lançamento. O evento inclui a descrição, sem o valor. Se pagar ou mudar a data, ajuste também no calendário.</p>
       <p role="status" id="alertInfo"></p>
-      <form method="dialog"><button class="chip">Fechar</button><button type="button" class="btn" id="alertSave">Baixar .ics</button></form>
+      <button type="button" class="btn" id="alertSave">Baixar .ics</button></details>
+      <form method="dialog"><button class="chip">Fechar</button></form>
     </dialog>
     <div class="add" id="addf">
       <div class="fld dateField"><span>Data</span><input type="date" id="aD" aria-label="Data"><button type="button" class="clearDate" aria-label="Limpar data do novo lançamento">Limpar</button></div>
@@ -743,7 +751,73 @@ function upcoming(now){
   return data.filter(r=>r.s==='PENDENTE'&&r.d>=cutoff&&/^\d{4}-\d{2}-\d{2}$/.test(r.d)&&Date.parse(r.d+'T11:00:00Z')>now.getTime())
     .sort((a,b)=>a.d.localeCompare(b.d));
 }
+async function pushCall(action,subscription){
+  if(!supabaseClient||!currentUser)throw Error('session');
+  const {data:result,error}=await supabaseClient.functions.invoke('finance-alerts',{body:{action,subscription:subscription?.toJSON()}});
+  if(error||!result)throw Error('connection');
+  return result;
+}
+const pushToggle=$('pushToggle'),pushInfo=$('pushInfo');
+let pushReg,pushSub,pushKey,pushActive=false;
+function pushState(active){
+  pushActive=active;
+  pushInfo.textContent=active?'Alertas ativos neste aparelho.':'Alertas desativados neste aparelho.';
+  pushToggle.textContent=active?'Desativar alertas':'Ativar alertas';
+  pushToggle.disabled=false;
+}
+async function preparePush(){
+  pushToggle.disabled=true;
+  pushToggle.textContent='Ativar alertas';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+    pushInfo.textContent='No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra pelo ícone, entre na sua conta e volte a Alertas.';
+    return;
+  }
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    pushInfo.textContent='Este navegador não oferece notificações. No iPhone, use iOS 16.4 ou superior e abra pela Tela de Início.';return;
+  }
+  if(Notification.permission==='denied'){
+    pushInfo.textContent='Permita as notificações nos ajustes do aparelho e abra Alertas novamente.';return;
+  }
+  pushInfo.textContent='Conferindo este aparelho…';
+  try{
+    await navigator.serviceWorker.register('./finance-sw.js',{scope:'./'});
+    pushReg=await navigator.serviceWorker.ready;
+    pushSub=await pushReg.pushManager.getSubscription();
+    const {publicKey}=await pushCall('key');
+    pushKey=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    pushState(!!pushSub&&(await pushCall('status',pushSub)).active);
+  }catch{pushInfo.textContent='Não foi possível conferir os alertas. Verifique a conexão e reabra esta janela.'}
+}
+pushToggle.onclick=async()=>{
+  pushToggle.disabled=true;
+  try{
+    if(pushActive){
+      await pushCall('off',pushSub);
+      await pushSub.unsubscribe();
+      pushSub=null;
+      pushState(false);
+    }else{
+      if(!pushSub)pushSub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey});
+      await pushCall('on',pushSub);
+      pushState(true);
+    }
+  }catch{
+    pushInfo.textContent=Notification.permission==='denied'?'Permita as notificações nos ajustes do aparelho.':'Não foi possível alterar os alertas. Tente novamente.';
+    pushToggle.disabled=false;
+  }
+};
+async function stopDevicePush(){
+  if(!('serviceWorker' in navigator))return;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration('./');
+    if(reg?.scope!==new URL('./',location.href).href)return;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){await sub.unsubscribe();pushCall('off',sub).catch(()=>{})}
+  }catch{}
+}
 $('alertOpen').onclick=()=>{
+  $('calendarExport').open=false;preparePush();
   const options=$('alertItems');
   options.replaceChildren();
   const items=currentUser?upcoming(new Date()):[];
@@ -918,7 +992,7 @@ fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEve
  };
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
- const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
+ const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{await stopDevicePush();if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
 })();
 </script>
 <script>
