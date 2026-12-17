@@ -661,35 +661,6 @@ body:has(#usersDlg[open]){overflow:hidden}
  #usersDlg .ubox{padding:10px}
 }
 </style>
-<style>
-.panelPreferences{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.panelPreferences label{display:flex;align-items:center;gap:9px;color:var(--mu);font-size:14px;font-weight:600}
-#motionLevel{width:auto;font:600 14px Figtree,sans-serif;padding:8px 10px}
-#motionHelp{width:100%;color:var(--mu);font-size:13px}
-@media(pointer:coarse){#motionLevel{font-size:16px;min-height:44px}}
-:root[data-motion="soft"]{--time:190ms;--lift:2px;--press:.98;--start:.99;--bar:.72}
-:root[data-motion="normal"]{--time:320ms;--lift:4px;--press:.96;--start:.96;--bar:.35}
-:root[data-motion="strong"]{--time:480ms;--lift:6px;--press:.94;--start:.92;--bar:.05}
-@keyframes panelIn{from{opacity:0;transform:translateY(var(--lift)) scale(var(--start))}to{opacity:1;transform:none}}
-@keyframes barIn{from{transform:scaleY(var(--bar))}to{transform:scaleY(1)}}
-@media(prefers-reduced-motion:no-preference){
- :root:not([data-motion="off"]) .arrive,:root:not([data-motion="off"]) dialog[open]{animation:panelIn var(--time) cubic-bezier(.2,.7,.2,1) backwards}
- :root:not([data-motion="off"]) #bars .grow rect{transform-box:fill-box;transform-origin:center bottom;animation:barIn var(--time) ease-out}
- :root:not([data-motion="off"]) .kpis>*{transition:transform calc(var(--time)*.6) ease,box-shadow calc(var(--time)*.6) ease}
- :root:not([data-motion="off"]) button:not(.qx){transition:transform calc(var(--time)*.45) ease,background-color calc(var(--time)*.55) ease,box-shadow calc(var(--time)*.55) ease!important}
- :root:not([data-motion="off"]) button:not(.qx):not(.off):enabled:active{transform:scale(var(--press))}
-}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- :root:not([data-motion="off"]) .kpis>*:hover{transform:translateY(calc(-1 * var(--lift)));box-shadow:0 8px 18px #020b3438}
- :root:not([data-motion="off"]) .topbtns button:hover,:root:not([data-motion="off"]) .chip:hover{box-shadow:0 0 0 2px #77a8fd80}
-}
-:root[data-motion="off"] *{transition:none!important;animation:none!important}
-:root[data-motion="off"] button:active,:root[data-motion="off"] select:active{transform:none!important}
-@media(prefers-reduced-motion:reduce){
- :root *{animation:none!important;transition:none!important}
- :root button:active,:root select:active{transform:none!important}
-}
-</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -787,47 +758,11 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div id="none" class="empty" hidden>
       <svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="52" rx="34" ry="26" fill="var(--s2)"/><circle cx="48" cy="48" r="14" fill="none" stroke="var(--mu)" stroke-width="4"/><path d="M38 38 l20 20" stroke="var(--mu)" stroke-width="4" stroke-linecap="round"/></svg>
       <div>Nenhum lançamento para os filtros escolhidos.</div></div>
-    <div class="panelPreferences">
-      <p class="note" id="syncN">As alterações ficam salvas neste navegador.</p>
-      <label>Animações <select id="motionLevel" aria-describedby="motionHelp"><option value="off">Desativadas</option><option value="soft" selected>Sutis</option><option value="normal">Moderadas</option><option value="strong">Intensas</option></select></label>
-      <small id="motionHelp" hidden>O sistema está configurado para reduzir o movimento. As animações ficam pausadas enquanto essa opção estiver ativa.</small>
-    </div>
+    <p class="note" id="syncN">As alterações ficam salvas neste navegador.</p>
   </div>
 </div>
 
 <script>
-// A preferência pertence a este navegador e não altera os dados financeiros.
-const motionSelect=document.getElementById('motionLevel');
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const motionKey='of-motion';
-function applyMotion(){
-  document.documentElement.dataset.motion=reducedMotion.matches?'off':motionSelect.value;
-  document.getElementById('motionHelp').hidden=!reducedMotion.matches;
-}
-try{
-  const preference=localStorage.getItem(motionKey);
-  if(Array.from(motionSelect.options).some(o=>o.value===preference))motionSelect.value=preference;
-}catch{}
-applyMotion();
-reducedMotion.addEventListener?.('change',applyMotion);
-function enterPanel(el,cls='arrive'){
-  if(!el||document.documentElement.dataset.motion==='off')return;
-  el.classList.add(cls);
-  const cleanup=()=>{el.classList.remove(cls);el.removeEventListener('animationend',cleanup);el.removeEventListener('animationcancel',cleanup)};
-  el.addEventListener('animationend',cleanup);
-  el.addEventListener('animationcancel',cleanup);
-}
-motionSelect.onchange=()=>{
-  applyMotion();
-  try{localStorage.setItem(motionKey,motionSelect.value)}catch{}
-  enterPanel(motionSelect.parentElement);
-};
-function welcomeDashboard(){
-  if(!document.getElementById('login').hidden)return;
-  document.querySelectorAll('.kpis>*,.frow,.insights>.panel').forEach(el=>enterPanel(el));
-  enterPanel(document.querySelector('#bars svg'),'grow');
-}
-let lastFilterKey='';
 const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 const KEY='fluxo-caixa-v1';
 let data=[];
@@ -986,7 +921,7 @@ function renderSpent(){
   }
   $('spent').innerHTML=`<div><small>Gasto em ${label}</small><b>${cash(v)}</b></div><div class="det"><div>A pagar: ${cash(p)}</div><div>${cmp}</div></div>`;
 }
-$('rangeMonths').onchange=()=>{renderBars();enterPanel(document.querySelector('#bars svg'),'grow')};
+$('rangeMonths').onchange=renderBars;
 function renderBars(){
   const n=Number($('rangeMonths').value)||6,end=endPeriod(),start=end-n+1;
   const I=Array(n).fill(0),O=Array(n).fill(0);
@@ -1070,16 +1005,10 @@ function renderTable(rows){
 function render(skipTable){applyHide();
   const rows=data.filter(r=>pass(r));
   renderFilters();renderPeriod();renderKpis();renderDue();renderSpent();renderBars();renderDonut(rows);
-  const filterKey=JSON.stringify(Object.values(F).map(values=>[...values]));
-  if(lastFilterKey && lastFilterKey!==filterKey){
-    enterPanel(document.querySelector('#bars svg'),'grow');
-    enterPanel($('donut'));
-  }
-  lastFilterKey=filterKey;
   if(!skipTable)renderTable(rows);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));later(()=>{render(true);enterPanel($('donut'))})});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));later(()=>render(true))});
 $('clr').onclick=()=>{$('addedNote').hidden=true;tab='ENTRADA';Object.values(F).forEach(s=>s.clear());Q='';$('q').value='';$('qx').hidden=true;render()};
 $('sortD').onclick=()=>{sortDir*=-1;$('sortA').textContent=sortDir<0?'▼':'▲';$('sortD').title=sortDir<0?'Mais recentes primeiro (clique para inverter)':'Mais antigas primeiro (clique para inverter)';render()};
 
@@ -1380,7 +1309,7 @@ async function startPrivateSync(){
       fIni();render();
     }else await pushCloud();
   }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
-  finally{window.__synced=true;const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(window.__reveal)window.__reveal();else document.body.classList.remove('wait');welcomeDashboard()},0)));(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go)}
+  finally{window.__synced=true;const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(window.__reveal)window.__reveal();else document.body.classList.remove('wait')},0)));(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go)}
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
 
