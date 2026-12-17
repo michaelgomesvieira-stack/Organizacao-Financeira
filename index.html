@@ -142,7 +142,7 @@ tr[data-t="SAÍDA"] td:first-child{box-shadow:inset 3px 0 var(--out)}
 .spent .det{font-size:13px;color:var(--mu);text-align:right}
 #aT,#aS,#addb{color:var(--tx)!important}
 #aT.in-t,#aS.paid{background:color-mix(in srgb,var(--in) 30%,transparent);border-color:var(--in);backdrop-filter:blur(2px)}
-#aT.out-t{background:color-mix(in srgb,var(--out) 30%,transparent);border-color:var(--out);backdrop-filter:blur(2px)}
+#aT.out-t,#aS.paid[data-type="SAÍDA"]{background:color-mix(in srgb,var(--out) 30%,transparent);border-color:var(--out);backdrop-filter:blur(2px)}
 #aS.pend{background:color-mix(in srgb,var(--pe) 30%,transparent);border-color:var(--pe);backdrop-filter:blur(2px)}
 #addb{backdrop-filter:blur(2px)}
 #aT option,#aS option{color:var(--tx);background:var(--s2)}
@@ -701,7 +701,7 @@ document.addEventListener('click',e=>{
   input.dispatchEvent(new Event('change',{bubbles:true}));
 });
 $('aD').value=new Date().toISOString().slice(0,10);
-const syncT=()=>{const e=$('aT').value==='ENTRADA';$('aT').className=e?'in-t':'out-t';const c=e?'var(--in)':'var(--out)';$('addb').style.background='color-mix(in srgb,'+(e?'var(--in)':'var(--out)')+' 30%,transparent)';$('addb').style.border='1.5px solid '+c;$('addb').style.color='var(--tx)'};
+const syncT=()=>{$('aS').dataset.type=$('aT').value;const e=$('aT').value==='ENTRADA';$('aT').className=e?'in-t':'out-t';const c=e?'var(--in)':'var(--out)';$('addb').style.background='color-mix(in srgb,'+(e?'var(--in)':'var(--out)')+' 30%,transparent)';$('addb').style.border='1.5px solid '+c;$('addb').style.color='var(--tx)'};
 $('aT').onchange=syncT;syncT();
 const syncS=()=>{$('aS').className=$('aS').value==='PENDENTE'?'pend':'paid'};$('aS').onchange=syncS;syncS();
 let diskTm;
