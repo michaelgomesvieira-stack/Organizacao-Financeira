@@ -346,7 +346,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 
 
 /* ---- Celular: título e botões do topo centralizados ---- */
-@media(max-width:700px){
+@media(max-width:700px) and (pointer:coarse), (max-width:700px) and (pointer:none){
 .top{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .top>div:first-child{display:flex;justify-content:center;width:100%;min-width:0}
 .top h1{margin-inline:auto;text-align:center;text-wrap:balance;font-size:min(8.45vw,38px);letter-spacing:-.05em;line-height:1.12}
@@ -404,8 +404,8 @@ body,#login{background:#0c1943}
 #fSt .chip[data-v="PENDENTE"][aria-pressed=true]{background:#fff2b2}
 .priv .tw .brl:not(:focus),.priv #aV:not(:focus){filter:blur(6px)}
 .wrap .tabs .chip{white-space:nowrap}
-@media(max-width:420px){.wrap .topbtns{grid-auto-columns:auto}.wrap .tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.wrap .distribution .tabs .chip{padding:4px;font-size:12px}}
-@media(max-width:360px){.wrap .topbtns>button:not([hidden]){min-width:0;padding:0 2px;gap:2px}.wrap .topbtns #alertOpen{min-width:25px}.wrap .topbtns{gap:3px}}
+@media(max-width:420px) and (pointer:coarse), (max-width:420px) and (pointer:none){.wrap .topbtns{grid-auto-columns:auto}.wrap .tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.wrap .distribution .tabs .chip{padding:4px;font-size:12px}}
+@media(max-width:360px) and (pointer:coarse), (max-width:360px) and (pointer:none){.wrap .topbtns>button:not([hidden]){min-width:0;padding:0 2px;gap:2px}.wrap .topbtns #alertOpen{min-width:25px}.wrap .topbtns{gap:3px}}
 .wrap .kpis{grid-template-columns:minmax(0,1.17fr) repeat(4,minmax(0,1fr));gap:12px}
 .metric,.wrap .kpi.bal{padding:clamp(12px,1.2vw,22px);min-width:0;min-height:124px}
 .wrap .kpi.bal{color:white;background:linear-gradient(115deg,#0846d9,#0462f7);border:0}
@@ -470,8 +470,8 @@ body,#login{background:#0c1943}
 .dueRow strong{text-align:right;font-variant-numeric:tabular-nums}
 #addf #addb{color:white!important;text-transform:none;font-size:15px}
 .wrap #addf input,.wrap #addf select,.wrap #addf #addb{height:40px;min-height:40px;border-radius:9px}
-@media(min-width:901px){.wrap #addf{grid-template-columns:minmax(140px,1fr) 1fr 2.5fr 1fr 1fr 1.2fr;gap:10px}.wrap #addf #addb{width:100%}}
-@media(max-width:1199px){
+@media(min-width:901px),(pointer:fine){.wrap #addf{grid-template-columns:minmax(140px,1fr) 1fr 2.5fr 1fr 1fr 1.2fr;gap:10px}.wrap #addf #addb{width:100%}}
+@media(max-width:1199px) and (pointer:coarse), (max-width:1199px) and (pointer:none){
 .wrap .frow{grid-template-columns:1fr 1fr 1fr;gap:9px}
 .wrap .frow .filters[aria-label="Filtro de mês"]{grid-column:1/-1}
 .wrap .frow .filters[aria-label="Filtro de ano"]{grid-column:auto}
@@ -483,7 +483,7 @@ body,#login{background:#0c1943}
 #donut .donut{flex-wrap:wrap;justify-content:center}
 #donut ul{min-width:220px}
 }
-@media(max-width:900px){
+@media(max-width:900px) and (pointer:coarse), (max-width:900px) and (pointer:none){
 .wrap .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wrap .kpis .metric:last-child{grid-column:auto}
 .wrap .kpis,.insights{gap:10px;margin-bottom:10px}
@@ -515,7 +515,7 @@ body,#login{background:#0c1943}
 .dueRow strong{grid-column:4}
 .dueKind{grid-column:3}
 }
-@media(max-width:700px){
+@media(max-width:700px) and (pointer:coarse), (max-width:700px) and (pointer:none){
 .wrap{padding:12px 10px calc(88px + env(safe-area-inset-bottom,0px))}
 .top{gap:10px;margin-bottom:10px}
 .wrap .top h1{font-size:min(7.95vw,36px)}
@@ -549,7 +549,7 @@ body,#login{background:#0c1943}
 .wrap #addf input,.wrap #addf select{font-size:16px}
 #login[hidden]~.fab{display:flex;justify-content:center;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:12px;width:calc(100% - 20px);background:#0758eb;box-shadow:0 4px 16px #0a19483b}
 }
-@media(max-width:374px){
+@media(max-width:374px) and (pointer:coarse), (max-width:374px) and (pointer:none){
 .wrap .topbtns>button:not([hidden]){font-size:11px;padding:0 3px}
 .metric{padding:8px 6px;gap:4px}
 .metric .badgeIcon{width:22px;height:22px}
@@ -1318,10 +1318,18 @@ let barW=0;const onSize=()=>{const w=$('bars').clientWidth;if(w!==barW){barW=w;r
 if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(onSize)).observe($('bars'));else window.addEventListener('resize',onSize);
 </script>
 <script>
-/* Auto ajuste ao zoom do navegador (desktop): mantém a organização dos painéis e escala o conteúdo */
-(function(){var DESIGN_W=1300,w=document.querySelector('.wrap'),mq=window.matchMedia&&matchMedia('(pointer:fine)');
-function fit(){if(!w)return;var f=1;if(mq&&mq.matches){f=Math.min(1,window.innerWidth/DESIGN_W)}w.style.zoom=f<1?f.toFixed(4):''}
-fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEventListener('change',fit)})();
+/* A largura disponível muda com o zoom. Preserve a grade de computador. */
+(()=>{
+  const dashboard=document.querySelector('.wrap');
+  const desktop=matchMedia('(pointer:fine)');
+  function fit(){
+    const width=document.documentElement.clientWidth;
+    dashboard.style.zoom=desktop.matches && width>0 && width<1300 ? String(width/1300) : '';
+  }
+  fit();
+  window.addEventListener('resize',fit);
+  desktop.addEventListener?.('change',fit);
+})();
 </script>
 <dialog id="usersDlg" aria-labelledby="usersT">
  <div class="uwrap">
