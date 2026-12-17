@@ -317,21 +317,6 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 .lh.qrow .search{flex:0 1 360px;margin:0;max-width:100%}
 /* painel de usuários */
 #usersBtn[hidden]{display:none}
-#usersDlg{width:min(720px,94vw);max-height:88vh;padding:18px;border:1px solid var(--bd);border-radius:16px;background:Canvas;color:CanvasText;overflow:auto;text-transform:none}
-#usersDlg::backdrop{background:rgba(0,0,0,.55)}
-#usersDlg h2{margin:0}
-.uhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#usersDlg button{font:inherit;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:inherit}
-#usersDlg input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:inherit;max-width:100%;min-width:0;text-transform:none}
-.ustats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.ustats div{border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}
-.ustats b{display:block;font-size:22px}
-.uadd{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.uadd input[type=email]{flex:1 1 200px}
-.urow{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.urow label{display:flex;flex-direction:column;gap:4px;font-size:12px}
-.urow .uem{flex:1 1 220px}
-.urow .uinfo{flex:1 0 100%;font-size:13px}
 #blockedScr{position:fixed;inset:0;z-index:9999;background:Canvas;color:CanvasText;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}
 #blockedScr[hidden]{display:none}
 #login{position:fixed;inset:0;z-index:9000;background:#000099;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:Figtree,system-ui,sans-serif;color:#fff}
@@ -356,42 +341,8 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #login #lmsg{margin:12px 0 0;min-height:0;font-size:14px;text-align:center;color:#ffb4c0}
 #login #lmsg:empty{display:none}
 #login .llink{display:block;width:100%;margin:22px 0 0;padding:14px 0 0;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);color:#c5c8ff;font:14px Figtree,system-ui,sans-serif;text-align:center;text-decoration:underline;cursor:pointer}
-/* modelo azul do painel de usuários */
-#usersDlg{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;background:#000099;color:#fff;color-scheme:dark;font-family:Figtree,sans-serif;text-transform:uppercase;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-.uwrap{max-width:640px;margin:0 auto}
-#usersDlg #usersX{background:#fff;color:#000099;font-weight:600;padding:8px 12px;font-size:13px;border-radius:10px}
-#usersDlg h2{font-family:Sora,sans-serif;font-size:28px;font-weight:800;color:#fff}
-#usersDlg button{border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;padding:12px 14px}
-.ustats{gap:10px;margin:18px 0}
-.ustats div{border:0;border-radius:16px;background:#fff;text-align:left;padding:10px 14px;min-width:0;font-size:clamp(11px,3vw,14px);color:#1a1d3d}
-.ustats b{font-size:26px;color:#000099;margin-top:2px}
-#uList{border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden}
-#uList>p{margin:0;padding:18px}
-#uList .urow{border:0;border-radius:0;margin:0;padding:18px 20px;flex-wrap:nowrap;align-items:center}
-#uList .urow+.urow{border-top:1px solid rgba(255,255,255,.12)}
-.uwho{flex:1;min-width:0}
-.uwho b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
-.uwho small{display:block;margin-top:4px;font-size:13px;color:rgba(255,255,255,.6);text-transform:none}
-#usersDlg .urow button.ublk{background:#e3000f;font-weight:700;flex:none}
-#usersDlg .uwho button{background:none;padding:6px 0 0;font-size:12px;text-decoration:underline;text-transform:uppercase}
-#usersDlg details{margin-top:18px}
-#usersDlg summary{cursor:pointer;color:rgba(255,255,255,.75)}
-#usersDlg .uadd{margin:12px 0 0}
-#usersDlg input{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font-size:16px}
-#usersDlg input[type=email]{text-transform:lowercase}
-
 .ucnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#26C901;color:#06281b;font:700 11px/18px Figtree,sans-serif;text-align:center}
-#usersDlg .uwho b{text-transform:none}
-#usersDlg .uwho .adminLabel{display:block;margin-bottom:4px;font-size:14px;font-weight:700;color:#fff;text-transform:none}
-#usersDlg .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#26C901;box-shadow:0 0 0 4px rgba(38,201,1,.25)}
-.umens{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:132px;padding:9px 14px;border-radius:12px;background:#fff;color:#000099;font:700 14px/1.2 Figtree,sans-serif;text-align:center;cursor:pointer;overflow:hidden}
-.umens em{font-style:normal;font-weight:600;font-size:12px;opacity:.75}
-.umens.late{background:#e3000f;color:#fff}
-.umens.late em{opacity:.95}
-#usersDlg .umens input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}
-#usersDlg .uwho small .on{color:#7dff9b}
-#usersDlg .uwho small .late{color:#ffb4c0}
-@media(max-width:420px){.umens{min-width:112px;padding:9px 10px;font-size:13px}}
+
 
 
 /* ---- Celular: título e botões do topo centralizados ---- */
@@ -607,6 +558,109 @@ body,#login{background:#0c1943}
 #donut .donut svg{width:105px}
 }
 </style>
+<style>
+#usersDlg,#uActions{border:none;color-scheme:light;box-sizing:border-box;font:15px/1.4 Figtree,system-ui,sans-serif;text-transform:none}
+#usersDlg{width:100%;max-width:100%;height:100vh;height:100dvh;max-height:none;margin:0;padding:calc(27px + env(safe-area-inset-top)) 3vw calc(36px + env(safe-area-inset-bottom));background:#0c1943;color:white;overflow:auto;overscroll-behavior:contain}
+body:has(#usersDlg[open]){overflow:hidden}
+.uwrap{max-width:1240px;margin:auto}
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#usersDlg h2,#usersDlg h3{font-family:Sora,system-ui,sans-serif;font-weight:700;margin:0}
+#usersDlg h2{font-size:clamp(21px,3vw,32px);letter-spacing:-.8px}
+#usersDlg h3{font-size:18px}
+#usersDlg button,#usersDlg input,#usersDlg select{min-width:0;min-height:42px;padding:9px 13px;background:white;border:1px solid #dce2ee;border-radius:11px;color:#162953;font:600 14px Figtree,system-ui,sans-serif;text-transform:none;cursor:pointer}
+#usersDlg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#usersDlg button:hover{background:#edf4ff}
+#usersDlg button:disabled{opacity:.55;cursor:default}
+#usersDlg input{cursor:text;font-weight:400}
+#usersDlg :focus-visible{outline:3px solid #699eff;outline-offset:1px}
+#indicators,#revenue,#uTools,#uChoices{display:grid;gap:12px}
+#indicators,#revenue{grid-template-columns:repeat(5,minmax(0,1fr))}
+#indicators,.ubox{margin-top:18px}
+.ubox,#uActions{background:white;border-radius:19px;color:#14254b;padding:22px;box-shadow:0 6px 18px #020b231a}
+#indicators button{position:relative;display:block;text-align:left;border:2px solid transparent;padding:16px 18px;border-radius:17px;color:#52607b}
+#indicators button[aria-pressed=true]{border-color:#79aeff;background:#ebf3ff}
+#indicators b{display:block;font:700 30px Sora,system-ui,sans-serif;color:var(--ink);margin-top:4px}
+#indicators svg,.uAvatar{background:var(--tint,#e9efff);color:var(--ink,#2e52b7);padding:10px;border-radius:14px;width:44px;height:44px}
+#indicators svg{position:absolute;right:14px;bottom:15px}
+#usersDlg .blue,#usersDlg .admin{--ink:#284fbb;--tint:#e7efff}
+#usersDlg .ok{--ink:#08764d;--tint:#def8ee}
+#usersDlg .soon{--ink:#905400;--tint:#fff2ce}
+#usersDlg .late,#usersDlg .danger{--ink:#bc253d;--tint:#ffeaed}
+#revenue{margin:16px 0 10px}
+#revenue div{border-left:3px solid var(--ink);padding-left:13px;color:#53617c;font-size:14px}
+#revenue b{display:block;font-size:clamp(17px,1.8vw,23px);color:var(--ink);overflow-wrap:anywhere}
+#usersDlg small,#uMonth,#uCount,#uInfo{color:#566681;font:500 13px/1.5 Figtree,system-ui,sans-serif}
+#uMonth{text-transform:capitalize}
+#usersDlg #uExcel,#usersDlg .primary{background:#214cb6;color:white;border-color:transparent}
+#uTools{grid-template-columns:2fr 1.2fr 1fr 1.2fr auto;margin:18px 0}
+#uTools input,#uTools select{background-color:#f7f9fd}
+#uList{overflow:visible}
+#uList .person{display:grid;grid-template-columns:minmax(0,2.5fr) 1fr 1fr 1.2fr 56px;align-items:center;gap:10px;padding:14px 12px;border-bottom:1px solid #e7ebf3}
+#uList .person:last-child{border-bottom:none}
+#uList .thead{border-radius:10px;background:#f1f5fb;font-size:13px;font-weight:700;color:#506280}
+.uIdentity{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;min-width:0}
+.uIdentity>div{min-width:0}
+.uIdentity small,#uList small{display:block}
+.uAvatar{display:grid;place-items:center;flex:none;font-weight:700;border-radius:50%;font-size:14px}
+.uBadge{display:inline-block;padding:5px 10px;background:var(--tint,#edf0f6);color:var(--ink,#50607b);border-radius:20px;font-weight:700;font-size:13px}
+#usersDlg .more{font:700 23px/1 system-ui;padding:4px;width:42px;justify-self:center}
+#uActions{width:min(440px,94vw);max-height:85vh;overflow:auto;margin:auto}
+#uActions::backdrop{background:#060f32a8}
+#uInfo{margin:10px 0 17px;overflow-wrap:anywhere}
+#uChoices{gap:9px}
+#uChoices button{justify-content:flex-start;min-height:45px}
+#uChoices .danger{color:#bc253d}
+#uChoices p{margin:0;padding:10px 0;border-top:1px solid #e6eafa}
+#uMsg:not(:empty),#uFeedback:not(:empty){padding:12px 0;color:#9e3d13}
+#uList .dateLabel{display:none}
+@media(max-width:1000px){
+ #indicators svg{width:32px;height:32px;padding:6px;right:8px}
+ #indicators button{padding:12px}
+ #uTools{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #uQuery{grid-column:1/-1}
+ #uList .person{grid-template-columns:minmax(0,2fr) 1fr 1fr 1.1fr 45px;font-size:14px;padding:12px 0}
+ .uAvatar{width:36px;height:36px;padding:5px}
+}
+@media(max-width:760px){
+ #usersDlg{padding:calc(16px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom))}
+ #usersDlg #usersX{font-size:12px;padding:7px;white-space:nowrap}
+ #usersDlg h3{font-size:16px}
+ #usersDlg .ubox{padding:14px}
+ #indicators,#revenue,#uTools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #indicators button:first-child,#revenue div:last-child{grid-column:1/-1}
+ #indicators button:first-child{display:flex;justify-content:flex-start;gap:16px}
+ #indicators svg{bottom:11px;right:12px}
+ #indicators b{font-size:23px;margin:0}
+ #usersDlg input,#usersDlg select{font-size:16px;padding:7px;min-height:44px}
+ #usersDlg #uExcel{font-size:12px;padding:8px}
+ #uList .thead{display:none}
+ #uList .person:not(.thead){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who menu" "connection bill" "date date";gap:10px;border:1px solid #dfe5ef;border-radius:14px;padding:13px;margin-top:12px}
+ .uIdentity{grid-area:who;gap:8px}
+ .uIdentity>div{margin-left:5px}
+ .more{grid-area:menu}
+ .uConn{grid-area:connection}
+ .uStatus{grid-area:bill;text-align:right}
+ .uDate{grid-area:date;display:flex;justify-content:space-between;border-top:1px solid #e4e9f2;padding-top:10px}
+ #uList .dateLabel{display:inline;color:#53617c}
+ .uBadge{font-size:12px;padding:5px 8px}
+}
+#blockedScr{gap:16px;flex-direction:column}
+#blockedExit{border:0;border-radius:10px;background:#1743b4;color:white;padding:12px 28px;cursor:pointer}
+@media(max-width:760px){
+ #uList .person:not(.thead){position:relative;grid-template-areas:"who who" "connection bill" "date date"}
+ .uIdentity{display:block}
+ .uIdentity>div{margin-left:0}
+ .uIdentity .uAvatar{margin-bottom:10px}
+ #usersDlg .more{position:absolute;top:10px;right:12px;grid-area:auto}
+ #indicators button:first-child b{margin-left:10px}
+}
+@media(max-width:370px){
+ #usersDlg .uwrap>.uhead{display:grid;justify-content:stretch}
+ #usersDlg .uwrap>.uhead h2{text-align:center}
+ #uTools select{font-size:14px;padding:5px}
+ #usersDlg .ubox{padding:10px}
+}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -618,7 +672,7 @@ body,#login{background:#0c1943}
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
 </form></div>
-<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');window.__reveal=function(){document.body.classList.remove('wait')};setTimeout(window.__reveal,2500)}}catch(e){}</script>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');window.__reveal=function(){document.body.classList.remove('wait')}}}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
 <div class="wrap">
   <div class="top">
@@ -1233,7 +1287,10 @@ async function startPrivateSync(){
     supabaseClient=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error||!session){setSync('Entre na sua conta para sincronizar.');return}
+    const access=await window.checkAccess();
+    if(access===false)return;
     currentUser=session.user;
+    window.startUsers(currentUser,access).catch(console.error);
     if(window.Notification?.permission==='granted')preparePush();
     const remoteP=supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
     supabaseClient.channel('finance-'+currentUser.id)
@@ -1267,67 +1324,191 @@ function fit(){if(!w)return;var f=1;if(mq&&mq.matches){f=Math.min(1,window.inner
 fit();window.addEventListener('resize',fit);if(mq&&mq.addEventListener)mq.addEventListener('change',fit)})();
 </script>
 <dialog id="usersDlg" aria-labelledby="usersT">
-  <div class="uwrap">
-  <div class="uhead"><h2 id="usersT">Usuários</h2><button type="button" id="usersX">Voltar ao painel</button></div>
-  <div class="ustats"><div>Cadastrados<b id="uTot">0</b></div><div>Online<b id="uAt">0</b></div><div>Em atraso<b id="uBl">0</b></div></div>
-  <div id="uList"></div>
-  <p id="uMsg" role="status"></p>
-  </div>
+ <div class="uwrap">
+  <div class="uhead"><h2 id="usersT">Gestão de Usuários</h2><button id="usersX">← Voltar ao painel</button></div>
+  <div id="indicators"></div>
+  <section class="ubox">
+   <div class="uhead"><h3>Mensalidades</h3><span id="uMonth"></span></div>
+   <div id="revenue"></div><small id="uNote"></small>
+  </section>
+  <section class="ubox">
+   <div class="uhead"><h3>Usuários <span id="uCount"></span></h3><button id="uExcel">↓ Exportar Excel</button></div>
+   <div id="uTools">
+    <input type="search" id="uQuery" placeholder="Buscar nome ou e-mail" aria-label="Buscar nome ou e-mail">
+    <select id="uBill" aria-label="Mensalidade"><option value="">Mensalidade</option><option value="ok">Em dia</option><option value="soon">A vencer</option><option value="late">Em atraso</option><option value="none">Sem data</option><option value="admin">Administrador</option></select>
+    <select id="uConn" aria-label="Conexão"><option value="">Conexão</option><option value="on">Online</option><option value="off">Offline</option><option value="blocked">Suspensos</option></select>
+    <select id="uSort" aria-label="Ordenação"><option value="">Por cadastro</option><option value="asc">Vencimento ↑</option><option value="desc">Vencimento ↓</option><option value="name">Nome A–Z</option></select>
+    <button id="uClear"><svg width="19" height="19" viewBox="0 0 24 24" stroke="#cf293a" stroke-width="2" fill="none" aria-hidden="true"><path d="M2 4h19l-8 9v8l-4-2v-6zM16 15l6 6m0-6-6 6"/></svg> Limpar</button>
+   </div>
+   <div id="uMsg" role="status"></div>
+   <div id="uList"></div>
+  </section>
+ </div>
+ <dialog id="uActions" aria-labelledby="uTitle">
+  <div class="uhead"><h3 id="uTitle">Ações</h3><button id="uClose" aria-label="Fechar">×</button></div>
+  <div id="uInfo"></div><div id="uChoices"></div><div id="uFeedback" role="status"></div>
+ </dialog>
 </dialog>
-<div id="blockedScr" role="alert" hidden>Seu acesso está bloqueado. Fale com o administrador.</div>
+<div id="blockedScr" role="alert" hidden>Acesso suspenso. Fale com o administrador. <button id="blockedExit">Sair</button></div>
 <script>
-/* ---- Painel de usuários: cadastrados, online agora e Mensalidade ---- */
+/* Gestão de usuários */
 (()=>{
- const $=id=>document.getElementById(id),btn=$('usersBtn'),dlg=$('usersDlg'),list=$('uList'),cnt=$('usersCnt'),msg=$('uMsg');
- let ch=null,online={},rows=[],admin=false;
- const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const br=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
- const today=()=>new Date().toLocaleDateString('sv-SE');
- function paint(){
-  const adminEmail=String(window.ORG_FINANCE_CONFIG?.adminEmail||'').trim().toLowerCase();
-  const isAdmin=r=>adminEmail && String(r.email||'').trim().toLowerCase()===adminEmail;
-  const date=today();
-  const overdue=r=>!isAdmin(r)&&r.mensalidade&&r.mensalidade<date;
-  const on=Object.keys(online).length,late=rows.filter(overdue).length;
-  cnt.textContent=on;$('uTot').textContent=rows.length;$('uAt').textContent=on;$('uBl').textContent=late;
-  if(!rows.length){list.innerHTML='<p>Nenhum usuário cadastrado ainda.</p>';return}
-  list.innerHTML=rows.map(r=>{
-   const isLate=overdue(r),isOn=!!online[r.user_id];
-   const st=isOn?'<span class="on">Online</span>':'Offline';
-   return '<div class="urow"><div class="uwho">'+(isAdmin(r)?'<span class="adminLabel">Admin:</span>':'')+'<b>'+esc(r.email)+'</b><small>Desde '+esc(new Date(r.created_at).toLocaleDateString('pt-BR'))+' · '+st+(isLate?' · <span class="late">Em atraso</span>':'')+'</small></div>'
-    +(isAdmin(r)?'':'<div><label class="umens'+(isLate?' late':'')+'"><span>Mensalidade</span><em>'+(r.mensalidade?esc(br(r.mensalidade)):'definir data')+'</em><input type="date" class="umi" data-id="'+esc(r.user_id)+'" value="'+esc(r.mensalidade||'')+'" aria-label="Data da mensalidade de '+esc(r.email)+'"></label>'+(r.mensalidade?'<button type="button" class="clearDate" aria-label="Limpar data da mensalidade de '+esc(r.email)+'">Limpar</button>':'')+'</div>')+'</div>';
-  }).join('');
+
+const $=id=>document.getElementById(id), dlg=$('usersDlg'), modal=$('uActions'), choices=$('uChoices'), msg=$('uMsg'),btn=$('usersBtn');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br=d=>d?d.split('-').reverse().join('/'):'—',zone='America/Fortaleza';
+const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:zone});
+const stamp=t=>t?new Date(t).toLocaleString('pt-BR',{timeZone:zone}):'—';
+const money=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const labels={admin:'Administrador',none:'Sem data',late:'Em atraso',soon:'A vencer',ok:'Em dia'};
+const svg=['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 7 M18 15q4 1 4 6','M2 12h5l3-8 4 16 3-8h5','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3 3 7-7','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2','M12 3 1 21h22z M12 9v5m0 3v.2'];
+let rows=[],view=[],online=new Set(),today=day(),selected,busy=false,loading=false;
+const connected=r=>!r.blocked&&online.has(r.id);
+const connection=r=>r.blocked?'Suspenso':connected(r)?'Online':'Offline';
+const state=r=>r.admin?'admin':!r.due?'none':r.due<today?'late':(Date.parse(r.due)-Date.parse(today))/86400000<=7?'soon':'ok';
+const initials=r=>(r.name||r.email.split('@')[0]).trim().split(/[ ._-]+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+function paint(){
+ $('usersCnt').textContent=rows.filter(connected).length;
+ if(!dlg.open)return;
+ const bill=$('uBill').value,conn=$('uConn').value,q=normalize($('uQuery').value.trim()),sort=$('uSort').value;
+ const metrics=[['Cadastrados','blue',rows.length,!bill&&!conn&&!q],['Online','ok',rows.filter(connected).length,conn==='on'],...['ok','soon','late'].map(s=>[labels[s],s,rows.filter(r=>state(r)===s).length,bill===s])];
+ $('indicators').innerHTML=metrics.map(([label,cls,n,active],i)=>'<button class="'+cls+'" data-filter="'+i+'" aria-pressed="'+active+'">'+label+'<b>'+n+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+svg[i]+'"/></svg></button>').join('');
+ const clients=rows.filter(r=>!r.admin),month=today.slice(0,7),open=clients.filter(r=>r.due&&r.due.startsWith(month)),late=open.filter(r=>state(r)==='late').length;
+ const received=clients.reduce((s,r)=>s+Number(r.paid||0),0),total=received+1990*open.length;
+ $('uMonth').textContent=new Date(today+'T12:00:00Z').toLocaleDateString('pt-BR',{month:'long',year:'numeric',timeZone:zone});
+ $('revenue').innerHTML=[['Previsto','blue',money(total)],['Recebido','ok',money(received)],['Pendente','soon',money(1990*(open.length-late))],['Em atraso','late',money(late*1990)],['Inadimplência','late',total?(1990*late/total).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:1}):'—']].map(([label,css,v])=>'<div class="'+css+'">'+label+'<b>'+v+'</b></div>').join('');
+ $('uNote').textContent='Vencimentos do mês · R$ 19,90 por mensalidade · '+clients.filter(r=>!r.due).length+' sem data · A vencer inclui hoje e os próximos 7 dias.';
+ view=rows.filter(r=>(!bill||state(r)===bill)&&(!conn||(conn==='blocked'?r.blocked:!r.blocked&&connected(r)===(conn==='on')))&&normalize(r.email+' '+r.name).includes(q));
+ if(sort==='name')view.sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email,'pt-BR'));
+ else if(sort)view.sort((a,b)=>!a.due||!b.due?Number(!a.due)-Number(!b.due):a.due.localeCompare(b.due)*(sort==='asc'?1:-1));
+ $('uCount').textContent='('+view.length+' de '+rows.length+')';
+ $('uExcel').disabled=!view.length;
+ $('uList').innerHTML=view.length?'<div class="person thead"><span>Usuário</span><span>Conexão</span><span>Vencimento</span><span>Mensalidade</span><span>Ações</span></div>'+view.map((r,i)=>{
+ const s=state(r);
+ return '<div class="person"><div class="uIdentity"><span class="uAvatar" aria-hidden="true">'+esc(initials(r))+'</span><div>'+(r.admin?'<b>Admin:</b><br>':'')+'<b>'+esc(r.name||r.email)+'</b>'+(r.name?'<small>'+esc(r.email)+'</small>':'')+'<small>Desde '+esc(stamp(r.created).split(/[, ]/)[0])+'</small></div></div><div class="uConn"><span class="uBadge '+(r.blocked?'late':connected(r)?'ok':'')+'">● '+connection(r)+'</span></div><div class="uDate"><span class="dateLabel">Vencimento</span>'+br(r.admin?null:r.due)+'</div><div class="uStatus"><span class="uBadge '+s+'">'+labels[s]+'</span></div><button class="more" data-row="'+i+'" aria-label="Ações de '+esc(r.email)+'">⋮</button></div>'
+ }).join(''):'<p>Nenhum usuário encontrado.</p>';
+}
+function clear(){for(const id of ['uQuery','uBill','uConn','uSort'])$(id).value='';paint()}
+$('uClear').onclick=clear;
+$('indicators').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const i=+el.dataset.filter;
+ if(!i)return clear();
+ const input=$(i===1?'uConn':'uBill'),v=['','on','ok','soon','late'][i];
+ input.value=input.value===v?'':v;paint();$('indicators').children[i].focus()
+};
+$('uQuery').oninput=paint;
+for(const id of ['uBill','uConn','uSort'])$(id).onchange=paint;
+async function load(){
+ if(loading){setTimeout(load,500);return}
+ loading=true;
+ try{
+ const {data,error}=await supabaseClient.rpc('of_manage',{op:'list'});if(error)throw error;
+ rows=data.users;today=data.today
+ msg.textContent='';paint()
+ }catch{msg.textContent='Não foi possível atualizar a lista. Tente novamente.'}finally{loading=false}
+}
+btn.onclick=()=>{dlg.showModal();paint();load()};
+$('usersX').onclick=()=>dlg.close();
+$('uClose').onclick=()=>modal.close();
+modal.oncancel=e=>{if(busy)e.preventDefault()};
+$('uList').onclick=e=>{
+ const el=e.target.closest('[data-row]');if(!el)return;
+ selected=view[+el.dataset.row];menu();modal.showModal()
+};
+const action=(op,label,cls='')=>'<button class="'+cls+'" data-op="'+op+'">'+label+'</button>';
+function menu(){
+ const r=selected;
+ $('uTitle').textContent='Detalhes do usuário';
+ $('uInfo').textContent=r.email+' · '+connection(r)+(r.last?' · Último login em '+stamp(r.last):'');
+ $('uFeedback').textContent='';
+ choices.innerHTML=(r.admin?'<strong>Administrador · Isento</strong>':'<strong>Vencimento · '+br(r.due)+'</strong>'+action('date',r.due?'Alterar vencimento':'Definir vencimento','primary')+(r.due?action('pay','Confirmar pagamento')+(!r.blocked?action('remind','Enviar lembrete'):''):''))
+ +action('history','Histórico de pagamentos e acessos')+(!r.admin?action(r.blocked?'allow':'block',r.blocked?'Reativar acesso':'Suspender acesso',r.blocked?'':'danger'):'')
+}
+const events={pay:'Pagamento confirmado',date:'Alteração de vencimento',block:'Acesso suspenso',allow:'Acesso reativado',access:'Acesso ao aplicativo',remind:'Lembrete solicitado'};
+choices.onclick=async e=>{
+ const op=e.target.dataset.op,r=selected,feedback=$('uFeedback');if(!op||busy)return;
+ feedback.textContent='';
+ if(op==='back')return menu();
+ if(op==='date'){
+ choices.innerHTML='<label for="uDue">Vencimento</label><input type="date" id="uDue" min="2000-01-01" max="2199-12-31" value="'+(r.due||'')+'">'+action('save','Salvar vencimento','primary')+(r.due?action('unset','Remover vencimento','danger'):'')+action('back','Voltar');return
  }
- async function load(){
-  msg.textContent='';
-  const {data,error}=await supabaseClient.from('app_users').select('*').order('created_at',{ascending:true});
-  if(error){console.error(error);msg.textContent='Não foi possível carregar os usuários. Rode o arquivo supabase-usuarios.sql no Supabase.';return}
-  rows=data||[];paint();
+ const chosen=op==='save'?$('uDue').value:null;
+ if(op==='save'&&(!chosen||!$('uDue').checkValidity())){feedback.textContent='Selecione uma data válida.';return}
+ if(op==='remind'&&!r.device){feedback.textContent='O usuário não tem um dispositivo com alertas ativos.';return}
+ const prompt={pay:'Confirmar R$ 19,90 de '+br(r.due)+' e avançar o vencimento em um mês?',remind:'Enviar agora um aviso de mensalidade aos dispositivos cadastrados?',block:'Suspender o acesso aos dados financeiros? Os vencimentos serão mantidos.',allow:'Reativar o acesso ao aplicativo?',unset:'Remover a data e interromper os avisos desta mensalidade?'};
+ if(prompt[op]&&!confirm(r.email+'\n'+prompt[op]))return;
+ busy=true;$('uClose').disabled=true;
+ try{
+ if(op==='history'){
+ const {data,error}=await supabaseClient.rpc('of_manage',{op,target:r.id});if(error)throw error;
+ $('uTitle').textContent='Histórico';
+ choices.innerHTML=action('back','Voltar')+'<small>Até 250 registros recentes · Fortaleza</small>'+(data.map(x=>'<p><strong>'+esc(events[x.kind])+'</strong><br>'+stamp(x.at_time)+(x.kind==='pay'?'<br>'+money(x.cents)+' · '+br(x.due):x.kind==='date'?'<br>'+br(x.due)+' → '+br(x.next_due):'')+'</p>').join('')||'<p>Ainda não há registros.</p>');return
  }
- list.addEventListener('click',e=>{const i=e.target.closest('.umi');if(i&&i.showPicker){try{i.showPicker()}catch(_){}}});
- list.addEventListener('change',async e=>{
-  const i=e.target.closest('.umi');if(!i)return;const v=i.value||null;msg.textContent='Salvando…';
-  const {error}=await supabaseClient.from('app_users').update({mensalidade:v}).eq('user_id',i.dataset.id);
-  if(error){console.error(error);paint();msg.textContent='Não foi possível salvar a data.';return}
-  const r=rows.find(x=>x.user_id===i.dataset.id);if(r)r.mensalidade=v;paint();msg.textContent='';
- });
- function cachedEmail(){try{for(const k of Object.keys(localStorage)){if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)),u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.email)return String(u.email).toLowerCase()}}}catch(e){}return ''}
- document.addEventListener('DOMContentLoaded',()=>{const a=String((window.ORG_FINANCE_CONFIG||{}).adminEmail||'').trim().toLowerCase();if(a&&cachedEmail()===a){admin=true;btn.hidden=false}});
- function read(){online={};const st=ch.presenceState();Object.keys(st).forEach(k=>{online[k]=1});paint()}
- async function start(){
-  for(let i=0;i<60&&!(supabaseClient&&currentUser);i++)await new Promise(r=>setTimeout(r,500));
-  if(!(supabaseClient&&currentUser))return;
-  const me=currentUser,cfg=window.ORG_FINANCE_CONFIG||{};
-  admin=!!cfg.adminEmail&&String(cfg.adminEmail).trim().toLowerCase()===String(me.email||'').toLowerCase();
-  btn.hidden=!admin;
-  try{await supabaseClient.from('app_users').upsert({user_id:me.id,email:me.email},{onConflict:'user_id',ignoreDuplicates:true})}catch(e){console.error(e)}
-  ch=supabaseClient.channel('usuarios-online',{config:{presence:{key:me.id}}});
-  ch.on('presence',{event:'sync'},read).subscribe(async st=>{if(st==='SUBSCRIBED')await ch.track({since:new Date().toISOString()})});
-  if(admin)load()
+ if(op==='remind'){
+ const {data,error}=await supabaseClient.functions.invoke('finance-alerts',{body:{action:'remind',target:r.id,expected:r.due}});
+ if(error||!data.sent)throw Error('push');
+ feedback.textContent='Aviso aceito pelo serviço de notificações em '+data.sent+' dispositivo(s).';return
  }
- btn.onclick=async()=>{dlg.showModal();await load()};
- $('usersX').onclick=()=>dlg.close();
- start();
+ const cmd=['save','unset'].includes(op)?'date':op;
+ const {error}=await supabaseClient.rpc('of_manage',{op:cmd,target:r.id,expected:r.due,chosen});if(error)throw error
+ modal.close();await load()
+ }catch(err){feedback.textContent=op==='remind'?'Não foi possível enviar. Verifique os alertas e aguarde cinco minutos antes de repetir.':err.message?.includes('Competência')?err.message:'Não foi possível concluir. Atualize a lista e tente novamente.'}
+ finally{busy=false;$('uClose').disabled=false}
+};
+
+// Planilha Open XML com células de texto, sem execução de fórmulas.
+function workbook(matrix){
+ const xml='<?xml version="1.0" encoding="UTF-8"?>',ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships',main=ns+'spreadsheetml/2006/main';
+ const link=(type,path)=>xml+'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/'+type+'" Target="'+path+'"/></Relationships>';
+ const files={
+ '[Content_Types].xml':xml+'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ '_rels/.rels':link('officeDocument','xl/workbook.xml'),
+ 'xl/workbook.xml':xml+'<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><sheets><sheet name="Usuários" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':link('worksheet','worksheets/sheet1.xml'),
+ 'xl/worksheets/sheet1.xml':xml+'<worksheet xmlns="'+main+'"><cols><col min="1" max="2" width="38" customWidth="1"/><col min="3" max="8" width="23" customWidth="1"/></cols><sheetData>'+matrix.map(row=>'<row>'+row.map(v=>'<c t="inlineStr"><is><t>'+esc(v).replace(/[\x00-\x08\x0b-\x0c\x0e-\x1f]/g,'')+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>'
+ };
+ const enc=new TextEncoder(),parts=[],directory=[],word=n=>[n&255,n>>>8&255],long=n=>[...word(n),...word(n>>>16)];
+ let offset=0;
+ for(const [path,str] of Object.entries(files)){
+ const name=enc.encode(path),bytes=enc.encode(str);let crc=-1;
+ for(const byte of bytes){crc^=byte;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ const fields=[20,0,0,0,0,0,0,0,33,0,...long(~crc),...long(bytes.length),...long(bytes.length),...word(name.length),0,0];
+ const header=new Uint8Array([80,75,3,4,...fields,...name]);
+ parts.push(header,bytes);directory.push(80,75,1,2,20,0,...fields,...long(0),...long(0),0,0,...long(offset),...name);
+ offset+=header.length+bytes.length
+ }
+ const n=Object.keys(files).length;
+ return new Blob([...parts,new Uint8Array(directory),new Uint8Array([80,75,5,6,...long(0),...word(n),...word(n),...long(directory.length),...long(offset),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+$('uExcel').onclick=()=>{
+ const file=workbook([['Nome','E-mail','Conexão','Cadastro','Vencimento','Mensalidade','Último login'],...view.map(r=>[r.name,r.email,connection(r),stamp(r.created),br(r.admin?null:r.due),labels[state(r)],stamp(r.last)])]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='usuarios-'+today+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+window.startUsers=async function(me,access){
+ const admin=access.admin;
+ btn.hidden=!admin;
+ const ch=supabaseClient.channel('usuarios-online',{config:{presence:{key:me.id}}});
+ ch.on('presence',{event:'sync'},()=>{online=new Set(Object.keys(ch.presenceState()));if(admin)paint()}).subscribe(async st=>{if(st==='SUBSCRIBED')await ch.track({since:new Date().toISOString()})});
+ if(admin)await load();
+ setInterval(async()=>{
+ if(document.hidden)return;
+ if(admin){if(dlg.open&&!modal.open)load()}
+ else{const {data}=await supabaseClient.rpc('of_active');if(data===false)blockScreen()}
+ },30000);
+};
+function blockScreen(){
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ $('blockedScr').hidden=false;document.querySelector('.wrap').hidden=true;
+ $('blockedExit').onclick=()=>$('logoutBtn').click()
+}
+window.checkAccess=async function(){
+ const {data,error}=await supabaseClient.rpc('of_visit');
+ if(error||!data){blockScreen();$('blockedScr').firstChild.textContent='Falha ao validar o acesso. Recarregue a página. ';throw error}
+ if(data?.blocked){blockScreen();return false}
+ return data
+};
 })();
 </script>
 <script>
