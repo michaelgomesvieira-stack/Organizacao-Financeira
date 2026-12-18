@@ -453,9 +453,8 @@ body,#login{background:#0c1943}
 #donut .donut{gap:14px;flex-wrap:nowrap;min-height:154px}
 #donut svg{width:32%;height:auto;max-width:200px}
 #donut ul{min-width:0;font-size:clamp(13px,1vw,16px);max-height:240px;overflow:auto}
-#donut li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding:7px 0}
+#donut li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding:7px 0}
 #donut li span{overflow-wrap:anywhere}
-#donut li small{color:var(--mu);font-size:.9em}
 #donut li b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .dues{grid-column:1/-1}
 .dues h2 .badgeIcon{width:30px;height:30px;border-radius:8px}
@@ -973,7 +972,7 @@ function renderDonut(rows){
     const len=items.length===1?100:part-Math.min(.36,part*.1);
     arcs+=`<circle cx="75" cy="75" r="58" fill="none" pathLength="100" stroke="${col}" stroke-width="24" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"><title>${label} · ${percentage}</title></circle>`;
     off+=part;
-    legend+=`<li><span><i style="background:${col}"></i>${label}</span><small>${percentage}</small><b>${cash(item.v)}</b></li>`;
+    legend+=`<li><span><i style="background:${col}"></i>${label}</span><b>${cash(item.v)}</b></li>`;
   }
   const amount=cash(total);
   $('donut').innerHTML=`<div class="donut"><svg viewBox="0 0 150 150" role="img" aria-label="Distribuição por descrição">${arcs}<g text-anchor="middle" font-weight="700" fill="var(--tx)"><text x="75" y="70" font-size="14">Total</text><text x="75" y="89" font-size="${Math.min(15,153/amount.length)}">${amount}</text></g></svg><ul>${legend}</ul></div>`+
