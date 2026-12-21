@@ -719,6 +719,28 @@ body:has(#usersDlg[open]){overflow:hidden}
  #planForm input::-webkit-date-and-time-value{text-align:center}
 }
 </style>
+<style>
+.tw .receivePart{display:block;margin:3px auto 0;background:#e5f5ed;color:#09643e;border:0;border-radius:8px;font:600 13px Figtree,sans-serif;min-height:32px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.tw .receivePart:hover{background:#ceefdf}
+.tw .receiptTag{display:block;color:var(--mu);font-size:12px}
+#receiptDialog{width:min(390px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;border:0;border-radius:18px;margin:auto;padding:20px;background:white;color:#101b3f;color-scheme:light;font:15px Figtree,system-ui,sans-serif}
+#receiptDialog::backdrop{background:#070e2a9c}
+#receiptHeading{font:700 20px Sora,sans-serif;margin:0}
+#receiptName{margin:6px 0 15px;overflow-wrap:anywhere;color:#53617c}
+.receiptLine,.receiptButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.receiptLine{background:#f1f5fc;padding:12px;border-radius:10px;color:#154bab}
+.receiptLine strong{font-size:18px}
+.balanceLeft{margin-top:14px;background:#e6f8ee;color:#09643e}
+#receiptForm label:not([hidden]){display:grid;gap:5px;margin-top:14px;font-weight:600;font-size:14px}
+#receiptForm input{appearance:none;-webkit-appearance:none;min-height:44px;box-sizing:border-box;background:white;color:#101b3f;font-size:16px;border:1px solid #cbd4e5;max-width:100%;min-width:0}
+#receiptForm input[type=date]::-webkit-date-and-time-value{text-align:center}
+#receiptHint{font-size:14px;line-height:1.35;color:#52617e}
+#receiptHint.invalid{color:#ad1e30}
+.receiptButtons button{cursor:pointer;border:0;color:#142853;background:#ecf1fc;border-radius:9px;min-height:44px;font:600 15px Figtree,sans-serif;flex:1}
+#receiptConfirm{background:#08764d;color:white}
+#receiptConfirm:disabled{opacity:.55;cursor:default}
+.priv #receiptValue:not(:focus){filter:blur(6px)}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -837,6 +859,19 @@ body:has(#usersDlg[open]){overflow:hidden}
   </div>
 </div>
 
+<dialog id="receiptDialog" aria-labelledby="receiptHeading">
+  <form id="receiptForm">
+    <h2 id="receiptHeading">Receber parte</h2>
+    <p id="receiptName"></p>
+    <div class="receiptLine">Em aberto <strong id="receiptDue"></strong></div>
+    <label>Valor recebido (R$)<input id="receiptValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required autofocus></label>
+    <label>Data do recebimento<input id="receiptDate" type="date" required></label>
+    <div class="receiptLine balanceLeft">Falta receber <strong id="receiptLeft"></strong></div>
+    <label id="receiptRemaining">Vencimento do restante<input id="receiptNext" type="date" required></label>
+    <p id="receiptHint" role="status"></p>
+    <div class="receiptButtons"><button id="receiptCancel" type="button">Cancelar</button><button type="submit" id="receiptConfirm">Registrar</button></div>
+  </form>
+</dialog>
 <script>
 const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 const KEY='fluxo-caixa-v1';
@@ -1059,13 +1094,81 @@ function rowDateText(d){
   const name=MES[Number(month)-1];
   return day&&name?Number(day)+' de '+name.toLowerCase()+'. de '+year:'';
 }
+// O recebimento divide o lançamento em duas partes que somam o valor original.
+const toCents=v=>Math.round(Number(v)*100);
+const canReceive=r=>r.t==='ENTRADA'&&r.s==='PENDENTE'&&!r.plan&&toCents(r.v)>1;
+function receiptControls(r){
+  const button=canReceive(r)?'<button type="button" class="receivePart">Receber parte</button>':'';
+  if(!r.receiptGroup||r.t!=='ENTRADA')return button;
+  return button+'<small class="receiptTag">'+(r.s==='PAGO'?'Recebimento':'Restante')+'</small>';
+}
+const receiptDialog=$('receiptDialog');
+let receiptSource=null;
+function receiptPreview(){
+  if(!receiptSource)return;
+  const text=$('receiptValue').value.trim().replace(/^R\$\s*/,'');
+  const value=/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(text)?parseBR(text):/^\d+\.\d{1,2}$/.test(text)?Number(text):NaN;
+  const paid=toCents(value),due=toCents(receiptSource.v),remaining=due-paid;
+  const valid=Number.isSafeInteger(paid)&&paid>0&&remaining>=0;
+  const settled=valid&&remaining===0;
+  $('receiptLeft').textContent=valid?cash(remaining/100):'—';
+  $('receiptRemaining').hidden=settled;
+  $('receiptNext').disabled=settled;
+  $('receiptConfirm').disabled=!valid;
+  $('receiptHint').classList.toggle('invalid',!!text&&!valid);
+  $('receiptHint').textContent=!text?'Informe quanto entrou na sua conta.':!valid?'Informe um valor positivo, com até duas casas decimais, sem ultrapassar o valor em aberto.':settled?'O lançamento será marcado como pago.':'Somente o valor recebido entra no saldo. O restante continua pendente.';
+  if(valid)return {paid,remaining}
+}
+function openReceipt(r){
+  if(!r||!canReceive(r))return;
+  receiptSource={...r};
+  $('receiptName').textContent=r.desc;
+  $('receiptDue').textContent=cash(toCents(r.v)/100);
+  $('receiptValue').value='';
+  $('receiptDate').max=localDay();
+  $('receiptDate').value=localDay();
+  $('receiptNext').value=r.d;
+  receiptPreview();
+  receiptDialog.showModal();
+  $('receiptValue').focus()
+}
+$('receiptValue').oninput=receiptPreview;
+$('receiptCancel').onclick=()=>receiptDialog.close();
+$('receiptForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!receiptDialog.open||!receiptSource)return;
+  const split=receiptPreview();
+  if(!split||!e.target.checkValidity())return;
+  const r=data.find(x=>x.id===receiptSource.id);
+  if(!r||!canReceive(r)||['v','s','d','desc','t','receiptGroup'].some(k=>r[k]!==receiptSource[k])){
+    $('receiptHint').classList.add('invalid');
+    $('receiptHint').textContent='Este lançamento mudou. Cancele e abra novamente para conferir.';
+    $('receiptConfirm').disabled=true;
+    return
+  }
+  const {paid,remaining}=split,date=$('receiptDate').value;
+  if(remaining){
+    const id=data.reduce((max,x)=>Math.max(max,Number(x.id)||0),Date.now())+1;
+    r.receiptGroup=r.receiptGroup||String(r.id);
+    data.push({...r,id,s:'PAGO',d:date,v:paid/100});
+    r.v=remaining/100;
+    r.d=$('receiptNext').value
+  }else{
+    r.d=date;r.s='PAGO'
+  }
+  receiptSource=null;
+  receiptDialog.close();
+  save();render();
+  $('addedNote').hidden=false;
+  $('addedNote').textContent='Recebimento registrado em '+planBR(date)+(remaining?'. Restante previsto para '+planBR(r.d)+'.':'. Entrada quitada.')
+};
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
   return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
-   `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select></td>`+
+   `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select><div class="receiptActions">${receiptControls(r)}</div></td>`+
    `<td class="mc">${MES[mo(r)]}/${yr(r)}</td>`+
    `<td>${r.plan?'<button class="del" aria-label="Ver compra parcelada" title="Ver compra parcelada">↗</button>':'<button class="del" aria-label="Excluir lançamento" title="Excluir">×</button>'}</td></tr>`;
 }
@@ -1200,10 +1303,12 @@ $('tb').addEventListener('change',e=>{
   if(f==='d')tr.querySelector('.rowDateText').textContent=rowDateText(r.d);
   if(f==='t'){const c=r.t==='ENTRADA'?'in-t':'out-t';e.target.className=c;tr.dataset.t=r.t;tr.querySelector('td.num').className='num '+c}
   if(f==='s')e.target.className=r.s==='PENDENTE'?'pend':'paid';
+  if(['s','t','v'].includes(f))tr.querySelector('.receiptActions').innerHTML=receiptControls(r);
   tr.querySelector('.mc').textContent=MES[mo(r)]+'/'+yr(r);
   save();later(()=>{const y=tr.getBoundingClientRect().top;render(true);const d=tr.getBoundingClientRect().top-y;if(d)scrollBy(0,d)});
 });
 $('tb').addEventListener('click',e=>{
+  if(e.target.classList.contains('receivePart'))return openReceipt(data.find(r=>r.id==e.target.closest('tr').dataset.id));
   if(!e.target.classList.contains('del'))return;
   const id=e.target.closest('tr').dataset.id;
   const plan=data.find(x=>x.id==id)?.plan;
