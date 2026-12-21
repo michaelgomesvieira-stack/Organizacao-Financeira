@@ -720,8 +720,6 @@ body:has(#usersDlg[open]){overflow:hidden}
 }
 </style>
 <style>
-.tw .receivePart{display:block;margin:3px auto 0;background:#e5f5ed;color:#09643e;border:0;border-radius:8px;font:600 13px Figtree,sans-serif;min-height:32px;padding:5px 10px;cursor:pointer;white-space:nowrap}
-.tw .receivePart:hover{background:#ceefdf}
 .tw .receiptTag{display:block;color:var(--mu);font-size:12px}
 #receiptDialog{width:min(390px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;border:0;border-radius:18px;margin:auto;padding:20px;background:white;color:#101b3f;color-scheme:light;font:15px Figtree,system-ui,sans-serif}
 #receiptDialog::backdrop{background:#070e2a9c}
@@ -1097,11 +1095,11 @@ function rowDateText(d){
 // O recebimento divide o lançamento em duas partes que somam o valor original.
 const toCents=v=>Math.round(Number(v)*100);
 const canReceive=r=>r.t==='ENTRADA'&&r.s==='PENDENTE'&&!r.plan&&toCents(r.v)>1;
-function receiptControls(r){
-  const button=canReceive(r)?'<button type="button" class="receivePart">Receber parte</button>':'';
-  if(!r.receiptGroup||r.t!=='ENTRADA')return button;
-  return button+'<small class="receiptTag">'+(r.s==='PAGO'?'Recebimento':'Restante')+'</small>';
+function receiptTag(r){
+  if(!r.receiptGroup||r.t!=='ENTRADA')return '';
+  return '<small class="receiptTag">'+(r.s==='PAGO'?'Recebimento':'Restante')+'</small>';
 }
+const partialOption='<option value="partial">Receber parte…</option>';
 const receiptDialog=$('receiptDialog');
 let receiptSource=null;
 function receiptPreview(){
@@ -1168,7 +1166,7 @@ function rowHtml(r){
    `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
-   `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select><div class="receiptActions">${receiptControls(r)}</div></td>`+
+   `<td><select data-f="s" aria-label="Status do lançamento" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}${canReceive(r)?partialOption:''}</select><div class="receiptActions">${receiptTag(r)}</div></td>`+
    `<td class="mc">${MES[mo(r)]}/${yr(r)}</td>`+
    `<td>${r.plan?'<button class="del" aria-label="Ver compra parcelada" title="Ver compra parcelada">↗</button>':'<button class="del" aria-label="Excluir lançamento" title="Excluir">×</button>'}</td></tr>`;
 }
@@ -1291,6 +1289,11 @@ $('qx').onclick=()=>{$('q').value='';Q='';$('qx').hidden=true;renderTable(data.f
 $('tb').addEventListener('change',e=>{
   const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
   const r=data.find(x=>x.id==tr.dataset.id);if(!r)return;
+  if(f==='s'&&e.target.value==='partial'){
+    e.target.value=r.s;
+    openReceipt(r);
+    return;
+  }
   if(f==='d'&&!e.target.value&&matchMedia('(max-width:700px),(pointer:coarse)').matches){e.target.value=r.d;return}
   if(r.plan&&f==='desc'){
     const name=e.target.value.trim();
@@ -1303,12 +1306,16 @@ $('tb').addEventListener('change',e=>{
   if(f==='d')tr.querySelector('.rowDateText').textContent=rowDateText(r.d);
   if(f==='t'){const c=r.t==='ENTRADA'?'in-t':'out-t';e.target.className=c;tr.dataset.t=r.t;tr.querySelector('td.num').className='num '+c}
   if(f==='s')e.target.className=r.s==='PENDENTE'?'pend':'paid';
-  if(['s','t','v'].includes(f))tr.querySelector('.receiptActions').innerHTML=receiptControls(r);
+  if(['s','t','v'].includes(f)){
+    const status=tr.querySelector('[data-f="s"]');
+    status.querySelector('option[value="partial"]')?.remove();
+    if(canReceive(r))status.insertAdjacentHTML('beforeend',partialOption);
+    tr.querySelector('.receiptActions').innerHTML=receiptTag(r);
+  }
   tr.querySelector('.mc').textContent=MES[mo(r)]+'/'+yr(r);
   save();later(()=>{const y=tr.getBoundingClientRect().top;render(true);const d=tr.getBoundingClientRect().top-y;if(d)scrollBy(0,d)});
 });
 $('tb').addEventListener('click',e=>{
-  if(e.target.classList.contains('receivePart'))return openReceipt(data.find(r=>r.id==e.target.closest('tr').dataset.id));
   if(!e.target.classList.contains('del'))return;
   const id=e.target.closest('tr').dataset.id;
   const plan=data.find(x=>x.id==id)?.plan;
