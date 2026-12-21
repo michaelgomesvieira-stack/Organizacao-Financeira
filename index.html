@@ -660,6 +660,52 @@ body:has(#usersDlg[open]){overflow:hidden}
  #usersDlg .ubox{padding:10px}
 }
 </style>
+<style>
+.purchases #purchaseTitle{display:flex;align-items:center;gap:8px}
+#purchaseTitle svg{color:var(--ac);flex:none}
+.purchases button{font:600 14px Figtree,system-ui,sans-serif;min-height:38px;border:1px solid var(--bd);background:#f0f5ff;color:#1348ab;padding:7px 12px;border-radius:9px;cursor:pointer}
+.purchases #newPlan[aria-expanded=false],.purchases button[type=submit]{background:#0951dc;color:white;border-color:transparent}
+.purchases button:hover{filter:brightness(.94)}
+#planForm:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) 1.3fr .7fr 1.15fr auto;gap:12px;align-items:end;padding:14px;background:#f5f7fd;border-radius:12px;margin-top:14px}
+#planForm label{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:600}
+#planForm input{background:white;height:40px;font-size:16px;box-sizing:border-box;min-width:0;max-width:100%}
+#planForm button{height:40px}
+#planPreview{grid-column:1/-1;font-size:14px;color:#27478a}
+#planSummary,.purchaseInfo{color:#536281;font-size:14px;margin-top:10px}
+#planSummary strong{color:var(--tx)}
+#planList details{margin-top:12px;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+#planList summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;gap:18px;padding:14px;background:#f8faff;list-style:none;font-size:15px;overflow-wrap:anywhere}
+#planList summary::-webkit-details-marker{display:none}
+#planList summary::after{content:'⌄';color:var(--ac);font-size:20px}
+#planList details[open] summary::after{transform:rotate(180deg)}
+#planList small{display:block;color:#536281;margin-top:4px;font-size:13px}
+#planList progress{display:block;width:100%;height:9px;accent-color:#14864d;margin-top:6px}
+#planList .settled{color:#08764d}
+#planList .late,#planList .removePlan{color:#b31c31}
+#planList .removePlan{background:white;margin:12px}
+.planPart{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--bd);font-size:14px}
+.planPart button{min-width:135px}
+#planNotice:empty{display:none}
+.priv #planTotal:not(:focus){filter:blur(6px)}
+@media(min-width:1200px),(pointer:fine){.wrap .frow .filters[aria-label="Filtro de ano"]{max-width:185px}}
+@media(max-width:900px) and (pointer:coarse),(max-width:900px) and (pointer:none){
+ #planForm:not([hidden]),.planPart{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;gap:10px}
+ #planForm label:first-child,#planForm label:nth-child(4),#planForm button{grid-column:1/-1}
+ #planForm label{display:flex;flex-direction:column}
+ #planList summary{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+ #planList summary::after{grid-area:1/2}
+ #planList summary>span{grid-column:1}
+ #planList summary>span:not(:first-child){grid-column:1/-1}
+ .planPart button{min-width:0;font-size:13px;padding:6px}
+ .purchases button{min-height:42px}
+ .purchases .panelHead{flex-wrap:wrap}
+ .purchases #newPlan{width:100%}
+ .purchases #planForm input{scroll-margin-bottom:85px}
+ body:has(#planForm:not([hidden])) #login[hidden]~.fab{display:none}
+ #planForm input[type=date]{appearance:none;-webkit-appearance:none;text-align:center}
+ #planForm input::-webkit-date-and-time-value{text-align:center}
+}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -722,6 +768,23 @@ body:has(#usersDlg[open]){overflow:hidden}
       <div id="dueList"></div>
     </section>
   </div>
+  <section class="panel purchases" aria-labelledby="purchaseTitle">
+    <div class="panelHead">
+      <h2 id="purchaseTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Compras parceladas</h2>
+      <button id="newPlan" aria-expanded="false" aria-controls="planForm">+ Nova compra</button>
+    </div>
+    <form id="planForm" hidden>
+      <label>Descrição<input id="planName" required maxlength="100" placeholder="Ex. Geladeira"></label>
+      <label>Valor total (R$)<input id="planTotal" required inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+      <label>Parcelas<input id="planCount" type="number" required min="2" max="120" value="3" inputmode="numeric"></label>
+      <label>1º vencimento<input id="planDate" required type="date" min="1900-01-01" max="9989-12-31"></label>
+      <button type="submit">Criar parcelas</button>
+      <div id="planPreview" role="status"></div>
+    </form>
+    <div id="planSummary"></div>
+    <div id="planList"></div>
+    <p id="planNotice" role="status" class="note"></p>
+  </section>
   <div class="panel entries">
     <div class="lh"><h2>Lançamentos</h2><details id="initial"><summary>Saldo inicial</summary><label class="ini">Saldo inicial R$ <input type="text" class="brl" data-neg="1" id="aIni" placeholder="0,00" aria-label="Saldo inicial" autocomplete="off"></label></details></div>
     <dialog id="alertDlg" aria-labelledby="alertTitle">
@@ -893,7 +956,7 @@ function renderDue(){
     const short=r.d.slice(8,10)+' '+MES[mo(r)].toLowerCase()+(yr(r)!==Number(today.slice(0,4))?' '+yr(r):'');
     const when=(late?'Em atraso · ':r.d===today?'Hoje · ':r.d===tomorrow?'Amanhã · ':'')+short;
     const kind=incoming?'A receber':'A pagar';
-    return `<div class="dueRow"><time class="${late?'late':''}" datetime="${esc(r.d)}">${esc(when)}</time><span class="dueName ${incoming?'mIn':'mOut'}"><span class="badgeIcon" role="img" aria-label="${kind}">${dueIcons[incoming?0:1]}</span><b>${esc(r.desc||'Sem descrição')}</b></span><span class="dueKind ${incoming?'mIn':'mPay'}">${kind}</span><strong>${cash(+r.v||0)}</strong></div>`;
+    return `<div class="dueRow"><time class="${late?'late':''}" datetime="${esc(r.d)}">${esc(when)}</time><span class="dueName ${incoming?'mIn':'mOut'}"><span class="badgeIcon" role="img" aria-label="${kind}">${dueIcons[incoming?0:1]}</span><b>${esc(r.desc||'Sem descrição')}${r.plan?' · '+(+r.part)+'/'+(+r.parts):''}</b></span><span class="dueKind ${incoming?'mIn':'mPay'}">${kind}</span><strong>${cash(+r.v||0)}</strong></div>`;
   }).join('')+(shown.length?'':'<p class="note">Nenhum vencimento futuro pendente.</p>');
 }
 $('allDue').onclick=()=>{expandedDue=!expandedDue;renderDue()};
@@ -902,7 +965,7 @@ function refreshDay(){
   const now=localDay();
   if(lastDay!==now){
     if($('aD').value===lastDay&&!$('aDesc').value&&!$('aV').value)$('aD').value=now;
-    lastDay=now;renderDue();renderBars();renderSpent();
+    lastDay=now;renderPlans();renderDue();renderBars();renderSpent();
   }
 }
 document.addEventListener('visibilitychange',refreshDay);
@@ -986,13 +1049,107 @@ function rowDateText(d){
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
   return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
-   `<td><select data-f="t" class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
-   `<td><input data-f="desc" list="dl" value="${esc(r.desc)}"></td>`+
+   `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
+   `<td><input data-f="desc" list="dl" value="${esc(r.desc)}">${r.plan?`<small>Parcela ${+r.part}/${+r.parts}</small>`:''}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
    `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select></td>`+
    `<td class="mc">${MES[mo(r)]}/${yr(r)}</td>`+
-   `<td><button class="del" aria-label="Excluir lançamento" title="Excluir">×</button></td></tr>`;
+   `<td>${r.plan?'<button class="del" aria-label="Ver compra parcelada" title="Ver compra parcelada">↗</button>':'<button class="del" aria-label="Excluir lançamento" title="Excluir">×</button>'}</td></tr>`;
 }
+// Cada parcela é uma saída normal. O identificador agrupa as parcelas sem duplicar a compra.
+const planForm=$('planForm');
+const planBR=d=>d.split('-').reverse().join('/');
+function monthlyDate(first,i){
+  const [year,month,day]=first.split('-').map(Number);
+  const last=new Date(Date.UTC(year,month+i,0));
+  last.setUTCDate(Math.min(day,last.getUTCDate()));
+  return last.toISOString().slice(0,10);
+}
+function splitPlan(cents,n,first){
+  const base=Math.floor(cents/n);
+  return Array.from({length:n},(_,i)=>({
+    d:monthlyDate(first,i),v:(base+(i<cents%n?1:0))/100,part:i+1,parts:n
+  }));
+}
+function previewPlan(){
+  const raw=$('planTotal').value.trim().replace(/^R\$\s*/,'');
+  const valid=/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(raw);
+  const cents=Math.round((valid?parseBR(raw):/^\d+\.\d{1,2}$/.test(raw)?Number(raw):NaN)*100);
+  const n=Number($('planCount').value),first=$('planDate').value;
+  const note=$('planPreview');
+  if(!Number.isInteger(n)||n<2||n>120){note.textContent='Escolha entre 2 e 120 parcelas.';return}
+  if(!Number.isSafeInteger(cents)||cents<n||cents>999999999){
+    note.textContent=raw?'Use um total de até R$ 9.999.999,99 e pelo menos um centavo por parcela.':'Inclua os juros no total, se houver. Cada parcela será uma saída pendente.';return
+  }
+  if(!first||!$('planDate').validity.valid){note.textContent='Informe a data do primeiro vencimento.';return}
+  const rows=splitPlan(cents,n,first),extra=cents%n;
+  const amounts=extra?extra+' × '+cash(rows[0].v)+' + '+(n-extra)+' × '+cash(rows[n-1].v):n+' × '+cash(rows[0].v);
+  note.textContent=amounts+' · Última parcela em '+planBR(rows[n-1].d)+' · Total '+cash(cents/100);
+  return rows
+}
+function togglePlan(open){
+  planForm.hidden=!open;
+  $('newPlan').setAttribute('aria-expanded',open);
+  $('newPlan').textContent=open?'Cancelar':'+ Nova compra';
+  if(open){$('planNotice').textContent='';$('planDate').value=localDay();previewPlan();$('planName').focus()}
+  else planForm.reset()
+}
+$('newPlan').onclick=()=>togglePlan(planForm.hidden);
+planForm.oninput=previewPlan;
+planForm.onsubmit=e=>{
+  e.preventDefault();
+  const name=$('planName').value.trim(),rows=previewPlan();
+  if(!name){$('planName').focus();return}
+  if(!rows||planForm.hidden)return;
+  const plan=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+  let id=data.reduce((m,r)=>Math.max(m,Number(r.id)||0),Date.now());
+  for(const row of rows)data.push({...row,id:++id,t:'SAÍDA',s:'PENDENTE',desc:name,plan});
+  togglePlan(false);save();render();
+  $('planNotice').textContent=rows.length+' parcelas criadas. Os lançamentos aparecem conforme os filtros selecionados.';
+};
+function renderPlans(){
+  if(!planForm.hidden)previewPlan();
+  const list=$('planList'),opened=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.plan));
+  const groups=new Map(),today=localDay();
+  let outstanding=0,active=0;
+  for(const row of data){
+    if(!row.plan)continue;
+    if(!groups.has(row.plan))groups.set(row.plan,[]);
+    groups.get(row.plan).push(row);
+  }
+  const plans=[...groups].map(([key,rows])=>{
+    rows.sort((a,b)=>a.part-b.part);
+    const paid=rows.filter(r=>r.s==='PAGO'),pending=rows.filter(r=>r.s!=='PAGO').sort((a,b)=>a.d.localeCompare(b.d));
+    const sum=items=>items.reduce((total,r)=>total+Math.round(r.v*100),0);
+    const left=sum(pending),done=sum(paid);
+    outstanding+=left;if(pending.length)active++;
+    return {key,rows,left,done,paid:paid.length,next:pending[0]?.d||''}
+  }).sort((a,b)=>(a.next||'9999').localeCompare(b.next||'9999'));
+  $('planSummary').innerHTML=plans.length?'<strong>'+active+' em aberto · '+cash(outstanding/100)+' a pagar</strong> · Todos os meses':'Cadastre uma compra para acompanhar os pagamentos mês a mês.';
+  list.innerHTML=plans.map(({key,rows,left,done,paid,next})=>{
+    const when=!next?'Quitada':(next<today?'Em atraso desde ':next===today?'Vence hoje · ':'Próxima em ')+planBR(next);
+    return `<details data-plan="${esc(key)}" ${opened.has(key)?'open':''}>
+      <summary><span><b>${esc(rows[0].desc)}</b><small>Total ${cash((done+left)/100)}</small></span>
+      <span>${paid} de ${rows.length} pagas<progress aria-label="Parcelas pagas" value="${paid}" max="${rows.length}"></progress><small>Pago ${cash(done/100)}</small></span>
+      <span><b>${cash(left/100)} a pagar</b><small class="${!next?'settled':next<today?'late':''}">${when}</small></span></summary>
+      ${rows.map(r=>`<div class="planPart"><span>Parcela ${+r.part}/${rows.length}</span><time class="${r.s!=='PAGO'&&r.d<today?'late':''}">${esc(planBR(r.d))}</time><b>${cash(r.v)}</b><button type="button" data-part="${+r.part}" class="${r.s==='PAGO'?'settled':''}">${r.s==='PAGO'?'Pago · Desfazer':'Marcar como pago'}</button></div>`).join('')}
+      <button type="button" class="removePlan">Excluir compra</button>
+    </details>`
+  }).join('');
+}
+$('planList').onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  const key=button.closest('details').dataset.plan,rows=data.filter(r=>r.plan===key);
+  if(!rows.length)return;
+  if(button.classList.contains('removePlan')){
+    if(!confirm('Excluir “'+rows[0].desc+'” e todas as '+rows.length+' parcelas, incluindo as pagas? O saldo será recalculado.'))return;
+    data=data.filter(r=>r.plan!==key)
+  }else{
+    const row=rows.find(r=>r.part===Number(button.dataset.part));if(!row)return;
+    row.s=row.s==='PAGO'?'PENDENTE':'PAGO'
+  }
+  $('planNotice').textContent='';save();render();
+};
 function renderTable(rows){
   const total=rows.length;if(Q){const q=norm(Q);rows=rows.filter(r=>norm(r.desc).includes(q))}
   $('qc').textContent=(Q?rows.length+' de ':'')+total+(total===1?' lançamento':' lançamentos');
@@ -1003,7 +1160,7 @@ function renderTable(rows){
 }
 function render(skipTable){applyHide();
   const rows=data.filter(r=>pass(r));
-  renderFilters();renderPeriod();renderKpis();renderDue();renderSpent();renderBars();renderDonut(rows);
+  renderFilters();renderPeriod();renderKpis();renderPlans();renderDue();renderSpent();renderBars();renderDonut(rows);
   if(!skipTable)renderTable(rows);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
 }
@@ -1018,6 +1175,12 @@ $('tb').addEventListener('change',e=>{
   const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
   const r=data.find(x=>x.id==tr.dataset.id);if(!r)return;
   if(f==='d'&&!e.target.value&&matchMedia('(max-width:700px),(pointer:coarse)').matches){e.target.value=r.d;return}
+  if(r.plan&&f==='desc'){
+    const name=e.target.value.trim();
+    if(!name||!confirm('Alterar a descrição de todas as parcelas desta compra?')){e.target.value=r.desc;return}
+    data.filter(x=>x.plan===r.plan).forEach(x=>x.desc=name);
+    save();render();return
+  }
   r[f]=f==='v'?Math.max(0,parseBR(e.target.value)||0):e.target.value;if(f==='v')e.target.value=fmtBR(r.v);
   if(f==='d'&&!r.d){r.d=localDay();e.target.value=r.d}
   if(f==='d')tr.querySelector('.rowDateText').textContent=rowDateText(r.d);
@@ -1028,7 +1191,14 @@ $('tb').addEventListener('change',e=>{
 });
 $('tb').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;
-  const id=e.target.closest('tr').dataset.id;data=data.filter(x=>x.id!=id);save();render();
+  const id=e.target.closest('tr').dataset.id;
+  const plan=data.find(x=>x.id==id)?.plan;
+  if(plan){
+    const panel=[...$('planList').querySelectorAll('details')].find(el=>el.dataset.plan===plan);
+    if(panel){panel.open=true;panel.scrollIntoView({block:'start'})}
+    return
+  }
+  data=data.filter(x=>x.id!=id);save();render();
 });
 document.addEventListener('click',e=>{
   const button=e.target.closest('.clearDate');
