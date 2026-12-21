@@ -661,6 +661,18 @@ body:has(#usersDlg[open]){overflow:hidden}
 }
 </style>
 <style>
+.tw .partLabel{display:flex;align-items:center;justify-content:center;min-width:215px;white-space:nowrap}
+.tw .partName{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.tw .partName::before,.tw .partName input{grid-area:1/1}
+.tw .partName::before{content:attr(data-name);visibility:hidden;padding:0 14px;font:14px Figtree,sans-serif}
+.tw .partName:focus-within{flex:1}
+.tw table td .partName input{width:0;min-width:100%;margin:0}
+.tw .partName input:not(:focus){text-overflow:ellipsis}
+.tw .partLabel small{flex:none;font-size:13px;color:var(--mu)}
+@media(max-width:820px) and (pointer:coarse){
+ .tw table.withParts th:nth-child(3){width:255px}
+ .tw .partName::before{font-size:16px}
+}
 .purchases #purchaseTitle{display:flex;align-items:center;gap:8px}
 #purchaseTitle svg{color:var(--ac);flex:none}
 .purchases button{font:600 14px Figtree,system-ui,sans-serif;min-height:38px;border:1px solid var(--bd);background:#f0f5ff;color:#1348ab;padding:7px 12px;border-radius:9px;cursor:pointer}
@@ -1050,7 +1062,7 @@ function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
   return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
-   `<td><input data-f="desc" list="dl" value="${esc(r.desc)}">${r.plan?`<small>Parcela ${+r.part}/${+r.parts}</small>`:''}</td>`+
+   `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>· Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
    `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select></td>`+
    `<td class="mc">${MES[mo(r)]}/${yr(r)}</td>`+
@@ -1154,6 +1166,7 @@ function renderTable(rows){
   const total=rows.length;if(Q){const q=norm(Q);rows=rows.filter(r=>norm(r.desc).includes(q))}
   $('qc').textContent=(Q?rows.length+' de ':'')+total+(total===1?' lançamento':' lançamentos');
   rows=rows.slice().sort((a,b)=>sortDir*a.d.localeCompare(b.d)||sortDir*(a.id-b.id));
+  $('tb').closest('table').classList.toggle('withParts',rows.some(r=>r.plan));
   $('tb').innerHTML=rows.map(rowHtml).join('');
   $('none').hidden=rows.length>0;
   $('dl').innerHTML=[...new Set(data.map(r=>r.desc).filter(Boolean))].map(d=>`<option value="${esc(d)}">`).join('');
