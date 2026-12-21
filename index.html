@@ -760,6 +760,12 @@ body:has(#usersDlg[open]){overflow:hidden}
 #recovery button:disabled{opacity:.6}
 #recovery [hidden],#safetyBar [hidden]{display:none}
 </style>
+<style>
+#bars{overflow-x:auto}
+#financeWarning{padding:10px;background:#fff1de;color:#883f00;border-radius:9px}
+#recovery .mergePick{border:1px solid #bdcce7;background:white;color:#153468;font-size:16px;min-height:42px}
+#recovery [data-action="applyChoices"]{background:#124cc2;color:white;width:100%;min-height:44px}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -808,7 +814,7 @@ body:has(#usersDlg[open]){overflow:hidden}
   </div>
   <div class="insights">
     <section class="panel months">
-      <div class="panelHead"><h2>Entradas e saídas por mês</h2><select id="rangeMonths" aria-label="Período do gráfico"><option value="3">Últimos 3 meses</option><option value="6" selected>Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select></div>
+      <div class="panelHead"><h2>Entradas e saídas por mês</h2><select id="rangeMonths" aria-label="Período do gráfico"><option value="selected" selected>Período filtrado</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select></div>
       <div class="legend"><span><i style="background:var(--in)"></i>Entradas</span><span><i style="background:var(--out)"></i>Saídas</span></div>
       <div id="bars"></div>
       <details class="monthDetail"><summary>Resumo de gastos</summary><div class="spent" id="spent"></div></details>
@@ -874,7 +880,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div id="none" class="empty" hidden>
       <svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="52" rx="34" ry="26" fill="var(--s2)"/><circle cx="48" cy="48" r="14" fill="none" stroke="var(--mu)" stroke-width="4"/><path d="M38 38 l20 20" stroke="var(--mu)" stroke-width="4" stroke-linecap="round"/></svg>
       <div>Nenhum lançamento para os filtros escolhidos.</div></div>
-    <div id="safetyBar">
+    <p id="financeWarning" role="alert" hidden></p><div id="safetyBar">
  <p class="note" id="syncN" role="status">Conectando…</p>
  <button type="button" id="resolveSync" hidden>Revisar conflito</button>
  <button type="button" id="historyBtn">Histórico e lixeira</button>
@@ -920,6 +926,7 @@ function groupsOf(rows){
 const sameGroup=(a,b)=>JSON.stringify(a.map(canonical).sort())===JSON.stringify(b.map(canonical).sort());
 const sameState=(a,b)=>a.ini===b.ini&&sameGroup(a.rows,b.rows);
 function mergeState(base,local,remote,choice){
+ const pick=()=>Array.isArray(choice)?choice[conflicts.length-1]:choice;
  const [original,mine,theirs]=[base,local,remote].map(x=>groupsOf(x.rows));
  const rows=[],conflicts=[],paired=new Map(),skipped=new Set();
  // Compare inclusões independentes sem usar os identificadores gerados por cada aparelho.
@@ -939,22 +946,63 @@ function mergeState(base,local,remote,choice){
    if(paired.has(key)){
      const l=paired.get(key),r=theirs.get(key);
      conflicts.push({mine:l,theirs:r,duplicate:true});
-     rows.push(...(choice==='local'?l:choice==='both'?[...r,...l]:r));continue
+     rows.push(...(pick()==='local'?l:pick()==='both'?[...r,...l]:r));continue
    }
    const a=original.get(key)||[],l=mine.get(key)||[],r=theirs.get(key)||[];
    if(sameGroup(a,l)||sameGroup(l,r))rows.push(...r);
    else if(sameGroup(a,r))rows.push(...l);
    else{
      conflicts.push({mine:l,theirs:r});
-     rows.push(...(choice==='local'?l:r));
+     rows.push(...(pick()==='local'?l:r));
    }
  }
  let balance=remote.ini;
  if(local.ini!==base.ini){
    if(remote.ini===base.ini||local.ini===remote.ini)balance=local.ini;
-   else{conflicts.push({balance:true,mine:local.ini,theirs:remote.ini});if(choice==='local')balance=local.ini}
+   else{conflicts.push({balance:true,mine:local.ini,theirs:remote.ini});if(pick()==='local')balance=local.ini}
  }
  return {value:{rows,ini:balance},conflicts}
+}
+// Validação compartilhada pela edição, importação, restauração e sincronização.
+function auditState(state){
+ if(!validState(state))return 'Estrutura, identificador, data ou valor inválido.';
+ const exact=v=>Number.isSafeInteger(Math.round(v*100))&&Math.round(v*100)/100===v;
+ if(!exact(state.ini)||Math.abs(state.ini)>9999999.99)return 'Saldo inicial inválido.';
+ let exposure=Math.abs(Math.round(state.ini*100));
+ const idOK=v=>['number','string'].includes(typeof v)&&/^[-a-zA-Z0-9_]{1,100}$/.test(String(v));
+ for(const r of state.rows){
+   if(!idOK(r.id)||!r.desc.trim()||typeof r.d!=='string'||r.d.startsWith('0000'))return 'Confira as datas, descrições e identificadores.';
+   if(!exact(r.v)||r.v<=0)return 'Use valores positivos com até duas casas decimais.';
+   exposure+=Math.round(r.v*100);
+   if(!Number.isSafeInteger(exposure)||exposure>4503599627370495)return 'O total excede o limite de precisão.';
+   if(r.plan!=null&&(!r.plan||!idOK(r.plan)||r.receiptGroup!=null))return 'Identificação inválida de compra.';
+   if(!r.plan&&(r.parts!=null||r.part!=null))return 'Parcela sem compra vinculada.';
+   if(r.receiptGroup!=null&&(!idOK(r.receiptGroup)||!r.receiptGroup||r.t!=='ENTRADA'))return 'Vínculo de recebimento inválido.';
+   if(!r.receiptGroup&&r.receiptTotal!=null)return 'Recebimento sem vínculo.';
+ }
+ for(const group of groupsOf(state.rows).values()){
+  const first=group[0];
+  if(first.plan){
+   const n=first.parts;
+   if(n<2||n>120||group.length!==n||new Set(group.map(r=>r.part)).size!==n||
+      group.some(r=>r.parts!==n||r.desc!==first.desc))
+     return 'Parcelas incompletas ou inconsistentes em “'+first.desc+'”.';
+  }else if(group.some(r=>r.receiptGroup)){
+   const total=group.reduce((a,r)=>a+toCents(r.v),0);
+   if(group.some(r=>!r.receiptGroup||String(r.receiptGroup)!==String(first.receiptGroup))||
+      group.filter(r=>r.s==='PENDENTE').length>1||
+      group.some(r=>r.receiptTotal!=null)&&group.some(r=>r.receiptTotal!==total))
+     return 'Confira o total e o restante de “'+first.desc+'”.';
+  }
+ }
+ return ''
+}
+function checkPanel(){
+ const warning=$('financeWarning');
+ const issue=auditState({rows:data,ini});
+ warning.hidden=!issue;
+ warning.textContent=issue?'Revisão necessária · '+issue+' Confira os lançamentos antes de sincronizar.':'';
+ return issue
 }
 function validState(s){
  if(!s||!Array.isArray(s.rows)||!Number.isFinite(s.ini))return false;
@@ -1115,10 +1163,10 @@ document.addEventListener('visibilitychange',refreshDay);
 setInterval(refreshDay,60000);
 const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function renderSpent(){
-  const now=new Date(),ms=F.m.size?[...F.m].sort((a,b)=>a-b):[now.getMonth()],ys=F.y.size?[...F.y].sort():[now.getFullYear()];
-  const out=(s,m,y)=>sum(data.filter(r=>r.t==='SAÍDA'&&r.s===s&&m.includes(mo(r))&&y.includes(yr(r))));
+  const ms=[...F.m].sort((a,b)=>a-b),ys=[...F.y].sort();
+  const out=(s,m,y)=>sum(data.filter(r=>r.t==='SAÍDA'&&r.s===s&&(!m.length||m.includes(mo(r)))&&(!y.length||y.includes(yr(r)))));
   const v=out('PAGO',ms,ys),p=out('PENDENTE',ms,ys);
-  const label=(ms.length===1?MESN[ms[0]]:ms.map(m=>MES[m]).join(', '))+' de '+ys.join(', ');
+  const label=ms.length===1&&ys.length===1?MESN[ms[0]]+' de '+ys[0]:ms.length||ys.length?'período filtrado':'todo o período';
   let cmp='';
   if(ms.length===1&&ys.length===1){
     const pm=(ms[0]+11)%12,py=ms[0]?ys[0]:ys[0]-1,prev=out('PAGO',[pm],[py]),d=v-prev;
@@ -1126,34 +1174,51 @@ function renderSpent(){
   }
   $('spent').innerHTML=`<div><small>Gasto em ${label}</small><b>${cash(v)}</b></div><div class="det"><div>A pagar: ${cash(p)}</div><div>${cmp}</div></div>`;
 }
+let lastPeriodKey='';
+function chartPeriods(){
+ const key=JSON.stringify([[...F.y],[...F.m]]);
+ const range=$('rangeMonths');
+ if(key!==lastPeriodKey){range.value='selected';lastPeriodKey=key}
+ if(range.value!=='selected'){
+  const n=Number(range.value),end=endPeriod();
+  return Array.from({length:n},(_,i)=>end-n+1+i)
+ }
+ const periods=new Set(data.filter(periodMatch).map(r=>yr(r)*12+mo(r)));
+ for(const y of F.y)for(const m of F.m)periods.add(y*12+m);
+ if(!periods.size)periods.add(endPeriod());
+ return [...periods].sort((a,b)=>a-b)
+}
 $('rangeMonths').onchange=renderBars;
 function renderBars(){
-  const n=Number($('rangeMonths').value)||6,end=endPeriod(),start=end-n+1;
+  const periods=chartPeriods(),n=periods.length,start=periods[0],end=periods[n-1];
+  const multipleYears=Math.floor(start/12)!==Math.floor(end/12);
+  const positions=new Map(periods.map((m,i)=>[m,i]));
   const I=Array(n).fill(0),O=Array(n).fill(0);
   for(const r of data){
-    const i=yr(r)*12+mo(r)-start;
-    if(i<0||i>=n||F.t.size&&!F.t.has(r.t)||!(F.s.size?F.s.has(r.s):r.s==='PAGO'))continue;
+    const i=positions.get(yr(r)*12+mo(r));
+    if(i===undefined||F.t.size&&!F.t.has(r.t)||!(F.s.size?F.s.has(r.s):r.s==='PAGO'))continue;
     const series=r.t==='ENTRADA'?I:O;series[i]=(Math.round(series[i]*100)+Math.round(r.v*100))/100;
   }
-  const W=Math.max(260,$('bars').clientWidth||560),H=W<420?178:203;
-  const raw=Math.max(1,...I,...O)/5,unit=10**Math.floor(Math.log10(raw));
+  const area=Math.max(260,$('bars').clientWidth||560);
+  const W=Math.max(area,50+n*(multipleYears?65:38)),H=area<420?178:203;
+  const raw=Math.max(I.reduce((a,b)=>Math.max(a,b),1),O.reduce((a,b)=>Math.max(a,b),1))/5,unit=10**Math.floor(Math.log10(raw));
   const step=Math.ceil(raw/unit)*unit,max=step*5;
   const L=hide?4:46,T=12,ch=H-T-26,gw=(W-L-4)/n,bw=Math.min(36,gw*.37);
   const format=new Intl.NumberFormat('pt-BR',{notation:max>=10000?'compact':'standard',maximumFractionDigits:1});
-  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Movimentações de ${MES[start%12]}/${Math.floor(start/12)} a ${MES[end%12]}/${Math.floor(end/12)}">`;
+  let s=`<svg class="chart" style="min-width:${W}px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Movimentações de ${MES[start%12]}/${Math.floor(start/12)} a ${MES[end%12]}/${Math.floor(end/12)}">`;
   for(let i=0;i<=5;i++){
     const y=T+ch*(1-i/5);
     s+=`<line x1="${L}" x2="${W-4}" y1="${y}" y2="${y}" stroke="var(--bd)"/>`;
     if(!hide)s+=`<text x="${L-5}" y="${y+4}" text-anchor="end">${format.format(step*i)}</text>`;
   }
   for(let i=0;i<n;i++){
-    const x=L+gw*(i+.5),m=(start+i)%12,y=Math.floor((start+i)/12);
+    const x=L+gw*(i+.5),m=periods[i]%12,y=Math.floor(periods[i]/12);
     const month=MES[m],name=month+'/'+y;
     for(const [v,col,pos,label] of [[I[i],'#139139',x-bw-1,'Entradas'],[O[i],'#f04444',x+1,'Saídas']]){
       const h=v/max*ch;
       s+=`<rect x="${pos}" y="${T+ch-h}" width="${bw}" height="${h}" rx="3" fill="${col}"><title>${name} · ${label}: ${cash(v)}</title></rect>`;
     }
-    s+=`<text x="${x}" y="${H-7}" text-anchor="middle" style="font-size:${Math.min(12,gw/2.4)}px">${month}</text>`;
+    s+=`<text x="${x}" y="${H-7}" text-anchor="middle" style="font-size:${Math.min(12,gw/2.4)}px">${multipleYears?name:month}</text>`;
   }
   $('bars').innerHTML=s+'</svg>';
 }
@@ -1195,6 +1260,47 @@ function rowDateText(d){
 // O recebimento divide o lançamento em duas partes que somam o valor original.
 const toCents=v=>Math.round(Number(v)*100);
 const canReceive=r=>r.t==='ENTRADA'&&r.s==='PENDENTE'&&!r.plan&&toCents(r.v)>1;
+function receiptRows(r){return data.filter(x=>groupKey(x)===groupKey(r))}
+function stampTotal(group){
+ const total=group.reduce((a,r)=>a+toCents(r.v),0);
+ for(const r of group)r.receiptTotal=total;
+ return total
+}
+function reviseReceipt(r,field,value){
+ const group=receiptRows(r);
+ const total=group.reduce((a,x)=>a+toCents(x.v),0);
+ const pending=group.find(x=>x.s==='PENDENTE');
+ if(group.filter(x=>x.s==='PENDENTE').length>1||group.some(x=>!x.receiptGroup||x.receiptTotal!=null&&x.receiptTotal!==total)){
+   alert('Confira os valores do recebimento no histórico antes de alterar.');render();return
+ }
+ if(field==='t'){alert('O recebimento está vinculado a uma entrada.');render();return}
+ if(field==='desc'){
+  if(!value.trim()){render();return}
+  for(const x of group)x.desc=value.trim()
+ }else if(field==='s'){
+  if(value==='PENDENTE'&&pending&&pending!==r){
+   if(!confirm('Somar este recebimento ao restante pendente?')){render();return}
+   pending.v=(toCents(pending.v)+toCents(r.v))/100;data=data.filter(x=>x!==r)
+  }else r.s=value
+ }else if(field==='v'){
+  const amount=parseBR(value),cents=toCents(amount);
+  if(!(amount>0)){alert('Informe um valor maior que zero.');render();return}
+  if(r===pending){
+   const newTotal=total-toCents(r.v)+cents;
+   if(!confirm('Alterar o restante muda a previsão total para '+cash(newTotal/100)+'. Continuar?')){render();return}
+   r.v=amount
+  }else{
+   const left=toCents(pending?.v||0)+toCents(r.v)-cents;
+   if(left<0){alert('O recebido ultrapassa o total previsto.');render();return}
+   if(!pending&&left>0&&!confirm('Reabrir '+cash(left/100)+' como pendente na data deste lançamento?')){render();return}
+   r.v=amount;
+   if(pending&&left===0)data=data.filter(x=>x!==pending);
+   else if(pending)pending.v=left/100;
+   else if(left)data.push({...r,id:freshId(),s:'PENDENTE',v:left/100})
+  }
+ }
+ stampTotal(receiptRows(r));save();render()
+}
 function receiptTag(r){
   if(!r.receiptGroup||r.t!=='ENTRADA')return '';
   return '<small class="receiptTag">'+(r.s==='PAGO'?'Recebimento':'Restante')+'</small>';
@@ -1244,6 +1350,10 @@ $('receiptForm').onsubmit=e=>{
     $('receiptConfirm').disabled=true;
     return
   }
+  if(r.receiptGroup&&auditState({rows:receiptRows(r),ini:0})){
+    $('receiptHint').textContent='Confira o histórico deste recebimento antes de continuar.';
+    $('receiptConfirm').disabled=true;return
+  }
   const {paid,remaining}=split,date=$('receiptDate').value;
   if(remaining){
     const id=freshId();
@@ -1254,6 +1364,7 @@ $('receiptForm').onsubmit=e=>{
   }else{
     r.d=date;r.s='PAGO'
   }
+  if(r.receiptGroup)stampTotal(receiptRows(r));
   receiptSource=null;
   receiptDialog.close();
   save();render();
@@ -1373,7 +1484,7 @@ function renderTable(rows){
   $('none').hidden=rows.length>0;
   $('dl').innerHTML=[...new Set(data.map(r=>r.desc).filter(Boolean))].map(d=>`<option value="${esc(d)}">`).join('');
 }
-function render(skipTable){applyHide();
+function render(skipTable){applyHide();checkPanel();
   const rows=data.filter(r=>pass(r));
   renderFilters();renderPeriod();renderKpis();renderPlans();renderDue();renderSpent();renderBars();renderDonut(rows);
   if(!skipTable)renderTable(rows);
@@ -1411,6 +1522,7 @@ $('tb').addEventListener('change',e=>{
     return;
   }
   if(f==='d'&&(!e.target.value||!e.target.checkValidity())){e.target.value=r.d;return}
+  if(r.receiptGroup&&['t','s','v','desc'].includes(f))return reviseReceipt(r,f,e.target.value);
   if(r.plan&&f==='desc'){
     const name=e.target.value.trim();
     if(!name||!confirm('Alterar a descrição de todas as parcelas desta compra?')){e.target.value=r.desc;return}
@@ -1448,6 +1560,11 @@ $('tb').addEventListener('click',e=>{
     const panel=[...$('planList').querySelectorAll('details')].find(el=>el.dataset.plan===plan);
     if(panel){panel.open=true;panel.scrollIntoView({block:'start'})}
     return
+  }
+  const target=data.find(x=>x.id==id);
+  if(target?.receiptGroup){
+    if(!confirm('Excluir o recebimento completo, incluindo todos os valores pagos e pendentes? Para desfazer apenas um pagamento, altere o status para PENDENTE.'))return;
+    data=data.filter(x=>groupKey(x)!==groupKey(target));save();render();return
   }
   if(!confirm('Excluir este lançamento? A lixeira recupera apenas registros já sincronizados.'))return;
   data=data.filter(x=>x.id!=id);save();render();
@@ -1741,7 +1858,7 @@ async function readRemote(){
  return {value,stamp:r?.updated_at??null,exists:!!r}
 }
 async function writeRemote(remote,value){
- if(!validState(value))throw Error('invalid-state');
+ if(auditState(value))throw Error('invalid-state');
  const table=supabaseClient.from('finance_data');
  const payload={rows:value.rows,initial_balance:value.ini};
  let request;
@@ -1754,6 +1871,7 @@ async function writeRemote(remote,value){
  return r
 }
 function reportOK(){
+ if(checkPanel()){setSync('Revise os dados desta conta.','warn');return}
  const count=draftList().length;
  if(count)setSync('Sincronizado · Há outras edições locais em Histórico e lixeira.','warn');
  else setSync('Sincronizado às '+hhmm()+' ✓','ok')
@@ -1763,12 +1881,16 @@ async function exchange(){
  if(!navigator.onLine){if(dirty)showPending();else setSync('Sem conexão · Exibindo a última leitura','warn');return false}
  try{
   for(let attempt=0;attempt<4;attempt++){
+    if(dirty&&checkPanel()){setSync('Revise os dados antes de sincronizar.','error');return false}
     const generation=serial;
     const remote=await readRemote();
     if(closed)return false;
     if(generation!==serial)continue;
     if(!dirty){
-     if(!editing()&&revision!==remote.stamp){
+     if(editing()&&revision!==remote.stamp){
+       setSync('Atualização disponível. Termine a edição para atualizar.','warn');return false
+     }
+     if(revision!==remote.stamp){
       baseline=remote.value;revision=remote.stamp;useState(baseline)
      }
      if(!editing()||revision===remote.stamp)reportOK();return true
@@ -1792,7 +1914,7 @@ async function exchange(){
     baseline=merged;revision=stamp;dirty=false;clearDraft();
     if(!sameState(local,merged)){
      if(!editing())useState(merged);
-     else {baseline=local;revision='refresh'}
+     else {baseline=local;revision='refresh';setSync('Alterações salvas. Termine a edição para receber as outras mudanças.','warn');return false}
     }
     reportOK();return true
   }
@@ -1858,6 +1980,10 @@ async function startPrivateSync(){
  }
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
+function afterEdit(){if(ready&&!closed&&!editing()&&!dirty&&!conflict&&$('syncN').dataset.state==='warn')syncNow()}
+$('tb').addEventListener('focusout',()=>setTimeout(afterEdit,0));
+$('aIni').addEventListener('blur',()=>setTimeout(afterEdit,0));
+receiptDialog.addEventListener('close',()=>setTimeout(afterEdit,0));
 function refreshFinance(){if(ready&&!closed&&!document.hidden&&!conflict)syncNow()}
 setInterval(refreshFinance,12000);
 for(const event of ['online','focus','pageshow'])window.addEventListener(event,refreshFinance);
@@ -1875,9 +2001,11 @@ function explainConflict(value){
 }
 function reviewConflict(){
  if(!conflict)return;
- historyRun++;$('recoveryTitle').textContent='Revisar conflito';
+ historyRun++;$('recoveryTitle').textContent='Revisar conflitos';
  $('recoveryTabs').hidden=true;feedback.textContent='';
- contentBox.innerHTML='<p>Escolha a versão dos itens abaixo. As demais alterações serão combinadas.</p>'+conflict.items.map(c=>'<div class="revision"><div><strong>Neste aparelho</strong><br>'+(c.duplicate?'Possível duplicidade · ':'')+explainConflict(c.mine)+'</div><div><strong>Na nuvem</strong><br>'+explainConflict(c.theirs)+'</div></div>').join('')+historyButton('local','Usar deste aparelho')+historyButton('remote','Usar da nuvem')+(conflict.items.every(c=>c.duplicate)?historyButton('both','Manter ambos'):'');
+ contentBox.innerHTML='<p>Escolha a versão de cada item. As demais alterações serão combinadas.</p>'+conflict.items.map((c,i)=>
+   '<div class="revision"><div><strong>'+(i+1)+' · '+(c.duplicate?'Possível duplicidade':c.balance?'Saldo inicial':'Alterações diferentes')+'</strong><p>Neste aparelho<br>'+explainConflict(c.mine)+'</p><p>Na nuvem<br>'+explainConflict(c.theirs)+'</p>'+
+   '<select aria-label="Escolha do item '+(i+1)+'" class="mergePick"><option value="">Escolher versão</option><option value="local">Usar deste aparelho</option><option value="remote">Usar da nuvem</option>'+(c.duplicate?'<option value="both">Manter ambos</option>':'')+'</select></div></div>').join('')+historyButton('applyChoices','Aplicar escolhas');
  if(!recovery.open)recovery.showModal()
 }
 $('resolveSync').onclick=reviewConflict;
@@ -1910,7 +2038,7 @@ function exportFinance(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='financeiro-'+localDay()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function restoreState(value,label){
- if(!validState(value))throw Error('Backup inválido ou incompatível.');
+ const issue=auditState(value);if(issue)throw Error(issue);
  if(sameState(value,copyState()))throw Error('Estes dados já estão no painel.');
  if(!confirm(label+' São '+value.rows.length+' lançamentos. A versão atual será substituída e ficará no histórico após sincronizar.'))return;
  useState(value);save();recovery.close()
@@ -1924,9 +2052,9 @@ $('backupFile').onchange=async e=>{
  try{
   const obj=JSON.parse(await file.text());
   requireClean();
-  if(obj.format!=='of-backup-1'||obj.owner!==currentUser.id)throw Error();
+  if(obj.format!=='of-backup-1'||obj.owner!==currentUser.id)throw Error('Escolha um backup desta conta.');
   restoreState(obj,'Importar este backup?')
- }catch{feedback.textContent='Confira a sincronização e selecione um backup válido desta conta.'}
+ }catch(err){feedback.textContent=err instanceof SyntaxError?'O arquivo não é um backup válido.':err.message||'Backup inválido.'}
 };
 recovery.onclick=async e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
@@ -1936,10 +2064,16 @@ recovery.onclick=async e=>{
   if(op==='history'||op==='trash')return historyPageLoad(op);
   if(op==='backup')return exportFinance();
   if(op==='import'){$('backupFile').click();return}
-  if(op==='local'||op==='remote'||op==='both'){
-   if(!conflict||!confirm('Aplicar a versão selecionada aos itens em conflito?'))return;
+  if(op==='applyChoices'){
+   if(!conflict)return;
+   const picks=[...contentBox.querySelectorAll('.mergePick')];
+   const missing=picks.find(el=>!el.value);
+   if(missing){missing.focus();throw Error('Selecione uma versão para cada item.')}
    const remote=conflict.remote;
-   const result=mergeState(baseline,copyState(),remote.value,op);
+   const result=mergeState(baseline,copyState(),remote.value,picks.map(el=>el.value));
+   if(JSON.stringify(result.conflicts)!==JSON.stringify(conflict.items))throw Error('Os dados mudaram. Revise os conflitos novamente.');
+   const issue=auditState(result.value);if(issue)throw Error(issue);
+   if(!confirm('Aplicar as escolhas aos itens em conflito?'))return;
    baseline=remote.value;revision=remote.stamp;conflict=null;$('resolveSync').hidden=true;
    useState(result.value);save();recovery.close();return
   }
@@ -1947,11 +2081,15 @@ recovery.onclick=async e=>{
   if(op==='draft'){
    const draft=pendingDrafts[i];
    if(!confirm('Combinar esta edição local com a versão atual?'))return;
+   const issue=auditState(draft.local);if(issue)throw Error(issue);
    inherited=draft;baseline=draft.base;useState(draft.local);save();recovery.close();return
   }
   if(op==='recoverGroup'){
    const group=deletedGroups[i];
-   if(group.some(r=>data.some(x=>String(x.id)===String(r.id)||(r.plan&&r.plan===x.plan))))throw Error('Este item já existe no painel.');
+   if(!group||group.some(r=>data.some(x=>String(x.id)===String(r.id)||groupKey(x)===groupKey(r))))
+    throw Error('O lançamento ou seu grupo já existe. Para recuperar a divisão original, consulte a versão anterior no Histórico.');
+   const issue=auditState({rows:data.concat(group),ini});if(issue)throw Error(issue);
+   if(group.some(r=>!duplicateOK(r.desc,r.d,r.t,r.v)))return;
    if(!confirm('Restaurar '+group.length+' lançamento(s) de '+group[0].desc+'?'))return;
    data.push(...group);save();render();recovery.close();return
   }
@@ -1962,7 +2100,8 @@ recovery.onclick=async e=>{
   requireClean();
   if(rev!==revision||result.error||!result.data)throw Error('A lista mudou. Reabra o histórico e tente novamente.');
   if(op==='restore')return restoreState(result.data,'Restaurar a versão anterior a '+versionDate(v.at)+'?');
-  deletedGroups=[...groupsOf(result.data.removed).values()];
+  const previous=groupsOf(result.data.rows);
+  deletedGroups=[...groupsOf(result.data.removed).keys()].map(key=>previous.get(key));
   contentBox.innerHTML='<p>Excluídos em '+versionDate(v.at)+'</p>'+deletedGroups.map((group,k)=>'<div class="revision"><div><b>'+esc(group[0].desc)+'</b><br><small>'+group.length+' lançamento(s) · '+cash(sum(group))+'</small></div>'+historyButton('recoverGroup','Restaurar',k)+'</div>').join('')
  }catch(err){feedback.textContent=err.message||'Não foi possível restaurar.'}
  finally{b.disabled=false}
