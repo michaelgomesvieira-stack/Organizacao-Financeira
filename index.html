@@ -1167,13 +1167,16 @@ function renderDonut(rows){
     const item=groups.get(key)||{name,t:r.t,v:0};
     item.v=(Math.round(item.v*100)+Math.round(r.v*100))/100;groups.set(key,item);
   }
-  const items=[...groups.values()].sort((a,b)=>b.v-a.v),total=sum(items);
+  const items=[...groups.values()].sort((a,b)=>{
+    if(pend&&a.t!==b.t)return a.t==='ENTRADA'?-1:1;
+    return b.v-a.v;
+  }),total=sum(items);
   if(!total){$('donut').innerHTML='<div class="empty">Nenhum lançamento nesta seleção.</div>';return}
   const count={'ENTRADA':0,'SAÍDA':0};
   let off=0,arcs='',legend='';
   for(const item of items){
     const part=100*item.v/total,col=PALS[item.t][count[item.t]++%8];
-    const label=esc((pend?(item.t==='ENTRADA'?'↘ ':'↗ '):'')+item.name);
+    const label=esc((pend?(item.t==='ENTRADA'?'↑ ':'↓ '):'')+item.name);
     const percentage=part.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
     const len=items.length===1?100:part-Math.min(.36,part*.1);
     arcs+=`<circle cx="75" cy="75" r="58" fill="none" pathLength="100" stroke="${col}" stroke-width="24" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"><title>${label} · ${percentage}</title></circle>`;
