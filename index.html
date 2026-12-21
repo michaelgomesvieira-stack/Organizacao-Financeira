@@ -739,6 +739,27 @@ body:has(#usersDlg[open]){overflow:hidden}
 #receiptConfirm:disabled{opacity:.55;cursor:default}
 .priv #receiptValue:not(:focus){filter:blur(6px)}
 </style>
+<style>
+#safetyBar,#recovery header,#recoveryTabs,.revision{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#safetyBar{margin-top:14px}
+#safetyBar p{margin:0 auto 0 0;overflow-wrap:anywhere}
+#syncN[data-state=ok]{color:#097149}
+#syncN[data-state=warn]{color:#994500}
+#syncN[data-state=error],#recoveryFeedback{color:#b21d36}
+#safetyBar button,#recovery button{background:#edf3ff;border:1px solid #d9e3fa;color:#1247ac;min-height:38px;padding:7px 11px;font:600 14px Figtree,sans-serif;border-radius:9px;cursor:pointer}
+#safetyBar #resolveSync,#recovery button[aria-pressed=true]{background:#114dc2;color:white}
+#recovery{width:min(580px,94vw);max-height:85vh;overflow:auto;background:white;border:none;border-radius:18px;padding:20px;color:#132549;font:15px/1.45 Figtree,system-ui,sans-serif;color-scheme:light}
+#recovery::backdrop{background:#0c173398}
+#recovery header{justify-content:space-between;margin-bottom:14px}
+#recovery h2{font:700 18px Sora,sans-serif;margin:0}
+#recoveryContent{overflow-wrap:anywhere}
+#recoveryContent p,#recovery small{color:#52617c}
+.revision{border-top:1px solid #dfe4ef;padding:12px 0;justify-content:space-between}
+.revision div{flex:1 1 230px}
+#recoveryFeedback:empty{display:none}
+#recovery button:disabled{opacity:.6}
+#recovery [hidden],#safetyBar [hidden]{display:none}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -752,7 +773,7 @@ body:has(#usersDlg[open]){overflow:hidden}
 </form></div>
 <script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.getElementById('login').hidden=true;document.body.classList.add('wait');window.__reveal=function(){document.body.classList.remove('wait')}}}catch(e){}</script>
 <button type="button" class="fab" id="fab" aria-label="Novo lançamento"><span aria-hidden="true">+</span> Novo lançamento</button>
-<div class="wrap">
+<div class="wrap" hidden>
   <div class="top">
     <div><h1>Organização Financeira</h1></div>
     <div class="topbtns"><button type="button" id="alertOpen" class="eye" aria-label="Alertas" title="Alertas" aria-controls="alertDlg" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFD600" stroke="#523E00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 9h18c0-3-3-3-3-9M10 21q2 2 4 0"/></svg></button><button class="link" id="clr" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E00016" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h17v2l-7 8v7l-4-2v-5L2 5Z"/><path d="m16 15 6 6m0-6-6 6"/></svg>Limpar</button><button class="eye" id="disk" type="button" title="Salvar alterações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span id="diskT">Salvar</span></button><button class="eye" id="usersBtn" type="button" title="Usuários" aria-label="Abrir painel de usuários" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.6a7 7 0 0 1 11.6 0"/></svg><span id="usersCnt" class="ucnt">0</span></button><button class="eye" id="logoutBtn" type="button" title="Sair da conta" aria-label="Sair da conta" onclick="try{sessionStorage.removeItem('fc-auth')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
@@ -836,7 +857,7 @@ body:has(#usersDlg[open]){overflow:hidden}
       <form method="dialog"><button class="chip">Fechar</button></form>
     </dialog>
     <div class="add" id="addf">
-      <label class="fld"><span>Data</span><input type="date" id="aD" aria-label="Data"></label>
+      <label class="fld"><span>Data</span><input type="date" max="9999-12-31" id="aD" aria-label="Data"></label>
       <label class="fld"><span>Tipo</span><select id="aT" aria-label="Tipo"><option>ENTRADA</option><option>SAÍDA</option></select></label>
       <label class="fld full"><span>Descrição</span><input id="aDesc" list="dl" placeholder="Descrição" aria-label="Descrição"></label>
       <label class="fld"><span>Valor (R$)</span><input type="text" inputmode="decimal" class="brl" id="aV" placeholder="Valor R$" aria-label="Valor" autocomplete="off"></label>
@@ -853,10 +874,20 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div id="none" class="empty" hidden>
       <svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="52" rx="34" ry="26" fill="var(--s2)"/><circle cx="48" cy="48" r="14" fill="none" stroke="var(--mu)" stroke-width="4"/><path d="M38 38 l20 20" stroke="var(--mu)" stroke-width="4" stroke-linecap="round"/></svg>
       <div>Nenhum lançamento para os filtros escolhidos.</div></div>
-    <p class="note" id="syncN">As alterações ficam salvas neste navegador.</p>
+    <div id="safetyBar">
+ <p class="note" id="syncN" role="status">Conectando…</p>
+ <button type="button" id="resolveSync" hidden>Revisar conflito</button>
+ <button type="button" id="historyBtn">Histórico e lixeira</button>
+</div>
   </div>
 </div>
 
+<dialog id="recovery" aria-labelledby="recoveryTitle">
+ <header><h2 id="recoveryTitle">Histórico e lixeira</h2><button id="closeRecovery" aria-label="Fechar">×</button></header>
+ <div id="recoveryTabs"><button data-action="history">Histórico</button><button data-action="trash">Lixeira</button><button data-action="backup">Baixar backup</button><button data-action="import">Importar</button></div>
+ <input type="file" id="backupFile" accept=".json,application/json" hidden>
+ <div id="recoveryContent"></div><p id="recoveryFeedback" role="status"></p>
+</dialog>
 <dialog id="receiptDialog" aria-labelledby="receiptHeading">
   <form id="receiptForm">
     <h2 id="receiptHeading">Receber parte</h2>
@@ -865,45 +896,111 @@ body:has(#usersDlg[open]){overflow:hidden}
     <label>Valor recebido (R$)<input id="receiptValue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required autofocus></label>
     <label>Data do recebimento<input id="receiptDate" type="date" required></label>
     <div class="receiptLine balanceLeft">Falta receber <strong id="receiptLeft"></strong></div>
-    <label id="receiptRemaining">Vencimento do restante<input id="receiptNext" type="date" required></label>
+    <label id="receiptRemaining">Vencimento do restante<input id="receiptNext" type="date" max="9999-12-31" required></label>
     <p id="receiptHint" role="status"></p>
     <div class="receiptButtons"><button id="receiptCancel" type="button">Cancelar</button><button type="submit" id="receiptConfirm">Registrar</button></div>
   </form>
 </dialog>
 <script>
 const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
-const KEY='fluxo-caixa-v1';
-let data=[];
-try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p))data=p}}catch(e){}
-const KEY2='fluxo-caixa-saldo-inicial';let ini=0;try{ini=parseFloat(localStorage.getItem(KEY2))||0}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}queueCloud()};
+let data=[],ini=0;
+const freshId=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+const copyState=()=>({rows:data.map(r=>({...r})),ini});
+const canonical=r=>JSON.stringify(Object.keys(r).sort().map(k=>[k,r[k]]));
+const groupKey=r=>r.plan?'plan:'+r.plan:'row:'+(r.receiptGroup||r.id);
+function groupsOf(rows){
+ const groups=new Map();
+ for(const r of rows){
+   const key=groupKey(r);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(r);
+ }
+ return groups;
+}
+const sameGroup=(a,b)=>JSON.stringify(a.map(canonical).sort())===JSON.stringify(b.map(canonical).sort());
+const sameState=(a,b)=>a.ini===b.ini&&sameGroup(a.rows,b.rows);
+function mergeState(base,local,remote,choice){
+ const [original,mine,theirs]=[base,local,remote].map(x=>groupsOf(x.rows));
+ const rows=[],conflicts=[],paired=new Map(),skipped=new Set();
+ // Compare inclusões independentes sem usar os identificadores gerados por cada aparelho.
+ const fingerprint=group=>JSON.stringify(group.map(r=>[r.d,r.t,norm(r.desc.trim()),Math.round(100*r.v)]).sort());
+ const additions=new Map();
+ for(const [k,g] of theirs)if(!original.has(k)&&!mine.has(k)){
+   const signature=fingerprint(g);
+   if(!additions.has(signature))additions.set(signature,[]);
+   additions.get(signature).push(k)
+ }
+ for(const [k,g] of mine)if(!original.has(k)&&!theirs.has(k)){
+   const match=additions.get(fingerprint(g))?.pop();
+   if(match){paired.set(match,g);skipped.add(k)}
+ }
+ for(const key of new Set([...theirs.keys(),...mine.keys(),...original.keys()])){
+   if(skipped.has(key))continue;
+   if(paired.has(key)){
+     const l=paired.get(key),r=theirs.get(key);
+     conflicts.push({mine:l,theirs:r,duplicate:true});
+     rows.push(...(choice==='local'?l:choice==='both'?[...r,...l]:r));continue
+   }
+   const a=original.get(key)||[],l=mine.get(key)||[],r=theirs.get(key)||[];
+   if(sameGroup(a,l)||sameGroup(l,r))rows.push(...r);
+   else if(sameGroup(a,r))rows.push(...l);
+   else{
+     conflicts.push({mine:l,theirs:r});
+     rows.push(...(choice==='local'?l:r));
+   }
+ }
+ let balance=remote.ini;
+ if(local.ini!==base.ini){
+   if(remote.ini===base.ini||local.ini===remote.ini)balance=local.ini;
+   else{conflicts.push({balance:true,mine:local.ini,theirs:remote.ini});if(choice==='local')balance=local.ini}
+ }
+ return {value:{rows,ini:balance},conflicts}
+}
+function validState(s){
+ if(!s||!Array.isArray(s.rows)||!Number.isFinite(s.ini))return false;
+ const ids=new Set();
+ for(const r of s.rows){
+  if(!r||!/^[-a-zA-Z0-9_]{1,100}$/.test(String(r.id??''))||ids.has(String(r.id))||
+    !['PAGO','PENDENTE'].includes(r.s)||!['ENTRADA','SAÍDA'].includes(r.t)||
+    typeof r.desc!=='string'||!Number.isFinite(r.v)||r.v<0||!Number.isSafeInteger(Math.round(r.v*100))||
+    !/^\d{4}-\d{2}-\d{2}$/.test(r.d)||!Number.isFinite(Date.parse(r.d))||new Date(r.d).toISOString().slice(0,10)!==r.d)return false;
+  if(r.plan&&(typeof r.plan!=='string'||r.t!=='SAÍDA'||!Number.isInteger(r.parts)||!Number.isInteger(r.part)||r.part<1||r.part>r.parts))return false;
+  ids.add(String(r.id));
+ }
+ return true
+}
 const F={m:new Set(),y:new Set(),t:new Set(),s:new Set()};
 let tab='ENTRADA';let sortDir=-1;let Q='';const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const $=id=>document.getElementById(id);
 let hide=false;try{hide=localStorage.getItem('fluxo-caixa-ocultar')==='1'}catch(e){}
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fmtBR=n=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const parseBR=s=>{s=String(s==null?'':s).trim();if(!s)return NaN;const neg=s.charAt(0)==='-';const n=parseFloat(s.replace(/[^0-9,]/g,'').replace(',','.'));return isNaN(n)?NaN:(neg?-n:n)};
-function maskBR(el){
-  const old=el.value,pos=el.selectionStart==null?old.length:el.selectionStart;
-  const before=old.slice(0,pos).replace(/[^0-9,]/g,'').length;
-  const sign=el.dataset.neg==='1'&&old.trim().charAt(0)==='-'?'-':'';
-  const raw=old.replace(/[^0-9,]/g,''),ci=raw.indexOf(',');
-  let ip=ci<0?raw:raw.slice(0,ci);const dp=ci<0?null:raw.slice(ci+1).replace(/,/g,'').slice(0,2);
-  ip=ip.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-  const out=sign+ip+(dp===null?'':','+dp);
-  el.value=out;
-  let np=sign.length;
-  if(before>0){let c=0;for(np=0;np<out.length&&c<before;np++){if(/[0-9,]/.test(out.charAt(np)))c++}}
-  try{el.setSelectionRange(np,np)}catch(e){}
+function parseBR(value){
+ const text=String(value??'').trim().replace(/^R\$\s*/,'');
+ if(!/^-?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?|\d+\.\d{1,2}|[.,]\d{1,2})$/.test(text))return NaN;
+ const normalized=text.includes(',')||/\.\d{3}$/.test(text)?text.replace(/\./g,'').replace(',','.'):text;
+ const cents=Math.round(Number(normalized)*100);
+ return Number.isSafeInteger(cents)?cents/100:NaN
 }
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('brl'))maskBR(t)});
-document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('brl')&&t.value.trim()){const n=parseBR(t.value);if(!isNaN(n))t.value=fmtBR(n)}});
+document.addEventListener('input',e=>{
+ if(e.target.classList.contains('brl'))e.target.setCustomValidity('')
+});
+document.addEventListener('focusout',e=>{
+ const el=e.target;
+ if(el.classList.contains('brl')&&el.value.trim()){
+  const value=parseBR(el.value);
+  if(Number.isFinite(value))el.value=fmtBR(value)
+ }
+});
+function duplicateOK(desc,date,type,value){
+ const found=data.some(r=>r.d===date&&r.t===type&&norm(r.desc.trim())===norm(desc)&&Math.round(r.v*100)===Math.round(value*100));
+ return !found||confirm('Já existe um lançamento com a mesma descrição, data, tipo e valor. Adicionar mesmo assim?')
+}
 function applyHide(){document.body.classList.toggle('priv',hide);const b=$('eye');b.setAttribute('aria-pressed',hide);b.title=hide?'Mostrar saldo':'Ocultar saldo';$('eyeT').textContent=hide?'Mostrar saldo':'Ocultar saldo'}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mo=r=>(parseInt(r.d.slice(5,7),10)||1)-1, yr=r=>parseInt(r.d.slice(0,4),10)||0;
 const pass=(r,skipM)=>(skipM||!F.m.size||F.m.has(mo(r)))&&(!F.y.size||F.y.has(yr(r)))&&(!F.t.size||F.t.has(r.t))&&(!F.s.size||F.s.has(r.s));
-const sum=a=>a.reduce((x,r)=>x+(+r.v||0),0);
+const sum=a=>a.reduce((x,r)=>x+Math.round((+r.v||0)*100),0)/100;
 
 const later=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 function chips(el,items,set,fmt){
@@ -1036,7 +1133,7 @@ function renderBars(){
   for(const r of data){
     const i=yr(r)*12+mo(r)-start;
     if(i<0||i>=n||F.t.size&&!F.t.has(r.t)||!(F.s.size?F.s.has(r.s):r.s==='PAGO'))continue;
-    (r.t==='ENTRADA'?I:O)[i]+=Number(r.v)||0;
+    const series=r.t==='ENTRADA'?I:O;series[i]=(Math.round(series[i]*100)+Math.round(r.v*100))/100;
   }
   const W=Math.max(260,$('bars').clientWidth||560),H=W<420?178:203;
   const raw=Math.max(1,...I,...O)/5,unit=10**Math.floor(Math.log10(raw));
@@ -1068,7 +1165,7 @@ function renderDonut(rows){
   for(const r of selected){
     const name=String(r.desc||'').trim()||'Sem descrição',key=r.t+'|'+name;
     const item=groups.get(key)||{name,t:r.t,v:0};
-    item.v+=Number(r.v)||0;groups.set(key,item);
+    item.v=(Math.round(item.v*100)+Math.round(r.v*100))/100;groups.set(key,item);
   }
   const items=[...groups.values()].sort((a,b)=>b.v-a.v),total=sum(items);
   if(!total){$('donut').innerHTML='<div class="empty">Nenhum lançamento nesta seleção.</div>';return}
@@ -1146,7 +1243,7 @@ $('receiptForm').onsubmit=e=>{
   }
   const {paid,remaining}=split,date=$('receiptDate').value;
   if(remaining){
-    const id=data.reduce((max,x)=>Math.max(max,Number(x.id)||0),Date.now())+1;
+    const id=freshId();
     r.receiptGroup=r.receiptGroup||String(r.id);
     data.push({...r,id,s:'PAGO',d:date,v:paid/100});
     r.v=remaining/100;
@@ -1162,7 +1259,7 @@ $('receiptForm').onsubmit=e=>{
 };
 function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
-  return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
+  return `<tr data-id="${esc(r.id)}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" max="9999-12-31" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
    `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
@@ -1215,9 +1312,9 @@ planForm.onsubmit=e=>{
   const name=$('planName').value.trim(),rows=previewPlan();
   if(!name){$('planName').focus();return}
   if(!rows||planForm.hidden)return;
-  const plan=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
-  let id=data.reduce((m,r)=>Math.max(m,Number(r.id)||0),Date.now());
-  for(const row of rows)data.push({...row,id:++id,t:'SAÍDA',s:'PENDENTE',desc:name,plan});
+  if(!duplicateOK(name,rows[0].d,'SAÍDA',rows[0].v))return;
+  const plan=freshId();
+  for(const row of rows)data.push({...row,id:freshId(),t:'SAÍDA',s:'PENDENTE',desc:name,plan});
   togglePlan(false);save();render();
   $('planNotice').textContent=rows.length+' parcelas criadas. Os lançamentos aparecem conforme os filtros selecionados.';
 };
@@ -1267,7 +1364,7 @@ $('planList').onclick=e=>{
 function renderTable(rows){
   const total=rows.length;if(Q){const q=norm(Q);rows=rows.filter(r=>norm(r.desc).includes(q))}
   $('qc').textContent=(Q?rows.length+' de ':'')+total+(total===1?' lançamento':' lançamentos');
-  rows=rows.slice().sort((a,b)=>sortDir*a.d.localeCompare(b.d)||sortDir*(a.id-b.id));
+  rows=rows.slice().sort((a,b)=>sortDir*a.d.localeCompare(b.d)||sortDir*String(a.id).localeCompare(String(b.id),'pt-BR',{numeric:true}));
   $('tb').closest('table').classList.toggle('withParts',rows.some(r=>r.plan));
   $('tb').innerHTML=rows.map(rowHtml).join('');
   $('none').hidden=rows.length>0;
@@ -1294,14 +1391,21 @@ $('tb').addEventListener('change',e=>{
     openReceipt(r);
     return;
   }
-  if(f==='d'&&!e.target.value&&matchMedia('(max-width:700px),(pointer:coarse)').matches){e.target.value=r.d;return}
+  if(f==='d'&&(!e.target.value||!e.target.checkValidity())){e.target.value=r.d;return}
   if(r.plan&&f==='desc'){
     const name=e.target.value.trim();
     if(!name||!confirm('Alterar a descrição de todas as parcelas desta compra?')){e.target.value=r.desc;return}
     data.filter(x=>x.plan===r.plan).forEach(x=>x.desc=name);
     save();render();return
   }
-  r[f]=f==='v'?Math.max(0,parseBR(e.target.value)||0):e.target.value;if(f==='v')e.target.value=fmtBR(r.v);
+  if(f==='v'){
+    const amount=parseBR(e.target.value);
+    if(!(amount>0)){e.target.value=fmtBR(r.v);alert('Informe um valor válido maior que zero.');return}
+    r.v=amount;e.target.value=fmtBR(amount)
+  }else if(f==='desc'){
+    if(!e.target.value.trim()){e.target.value=r.desc;return}
+    r.desc=e.target.value.trim()
+  }else r[f]=e.target.value;
   if(f==='d'&&!r.d){r.d=localDay();e.target.value=r.d}
   if(f==='d')tr.querySelector('.rowDateText').textContent=rowDateText(r.d);
   if(f==='t'){const c=r.t==='ENTRADA'?'in-t':'out-t';e.target.className=c;tr.dataset.t=r.t;tr.querySelector('td.num').className='num '+c}
@@ -1313,7 +1417,9 @@ $('tb').addEventListener('change',e=>{
     tr.querySelector('.receiptActions').innerHTML=receiptTag(r);
   }
   tr.querySelector('.mc').textContent=MES[mo(r)]+'/'+yr(r);
-  save();later(()=>{const y=tr.getBoundingClientRect().top;render(true);const d=tr.getBoundingClientRect().top-y;if(d)scrollBy(0,d)});
+  save();render(true);
+  if(!pass(r)||(Q&&!norm(r.desc).includes(norm(Q))))renderTable(data.filter(x=>pass(x)));
+  else if(f==='d')later(()=>renderTable(data.filter(x=>pass(x))));
 });
 $('tb').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;
@@ -1324,6 +1430,7 @@ $('tb').addEventListener('click',e=>{
     if(panel){panel.open=true;panel.scrollIntoView({block:'start'})}
     return
   }
+  if(!confirm('Excluir este lançamento? A lixeira recupera apenas registros já sincronizados.'))return;
   data=data.filter(x=>x.id!=id);save();render();
 });
 document.addEventListener('click',e=>{
@@ -1346,42 +1453,31 @@ $('aT').onchange=syncT;syncT();
 const syncS=()=>{$('aS').className=$('aS').value==='PENDENTE'?'pend':'paid'};$('aS').onchange=syncS;syncS();
 let diskTm;
 $('disk').onclick=async()=>{
-  const button=$('disk'),label=$('diskT');
-  if(button.disabled)return;
-  clearTimeout(diskTm);
-  button.disabled=true;
-  label.textContent='Salvando…';
-  let local=false,cloud=false,timer;
-  try{
-    try{
-      localStorage.setItem(KEY,JSON.stringify(data));
-      localStorage.setItem(KEY2,String(ini));
-      local=true;
-    }catch{}
-    if(supabaseClient&&currentUser&&window.__synced){
-      clearTimeout(syncTm);
-      cloud=await Promise.race([pushCloud(),new Promise(resolve=>{
-        timer=setTimeout(()=>resolve(false),12000);
-      })]);
-    }
-  }catch{cloud=false}
-  finally{
-    clearTimeout(timer);
-    button.disabled=false;
-    label.textContent=cloud?'Salvo ✓':local?'Salvo localmente':'Erro ao salvar';
-    if(!cloud)setSync(local?'Salvo neste aparelho. Sincronização não confirmada.':'Não foi possível confirmar o salvamento. Tente novamente.');
-    diskTm=setTimeout(()=>{label.textContent='Salvar'},2000);
-  }
+ const button=$('disk'),label=$('diskT');
+ if(!ready||button.disabled)return;
+ if(conflict)return reviewConflict();
+ clearTimeout(diskTm);clearTimeout(syncTm);button.disabled=true;label.textContent='Salvando…';
+ let timer;
+ try{
+   const ok=await Promise.race([syncNow(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),12000)})]);
+   label.textContent=ok&&!dirty?'Salvo ✓':dirty&&stored?'Pendente':'Verificar'
+ }finally{clearTimeout(timer);button.disabled=false;diskTm=setTimeout(()=>label.textContent='Salvar',2200)}
 };
 $('eye').onclick=()=>{hide=!hide;try{localStorage.setItem('fluxo-caixa-ocultar',hide?'1':'0')}catch(e){}render()};
-const fIni=()=>{$('aIni').value=ini?fmtBR(ini):''};fIni();$('aIni').onchange=()=>{ini=Math.max(-9999999.99,Math.min(9999999.99,parseBR($('aIni').value)||0));fIni();try{localStorage.setItem(KEY2,String(ini))}catch(e){}queueCloud();render(true)};
-$('aIni').addEventListener('input',()=>{const n=parseBR($('aIni').value);ini=Math.max(-9999999.99,Math.min(9999999.99,isNaN(n)?0:n));render(true)});
+const fIni=()=>{$('aIni').value=ini?fmtBR(ini):''};fIni();
+$('aIni').onchange=()=>{
+ const next=$('aIni').value.trim()?parseBR($('aIni').value):0;
+ if(!Number.isFinite(next)||Math.abs(next)>9999999.99){fIni();alert('Informe um saldo válido de até R$ 9.999.999,99.');return}
+ ini=next;fIni();save();render(true)
+};
 $('aIni').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('aIni').setAttribute('enterkeyhint','done');
 $('addb').onclick=()=>{
   const v=parseBR($('aV').value),desc=$('aDesc').value.trim();
-  if(!desc||!(v>=0)||!$('aD').value){(!desc?$('aDesc'):!$('aD').value?$('aD'):$('aV')).focus();return}
-  data.push({id:Date.now(),d:$('aD').value,t:$('aT').value,desc,v,s:$('aS').value});
+  if(!desc||!$('aD').value||!$('aD').checkValidity()){(!desc?$('aDesc'):$('aD')).focus();return}
+  if(!(v>0)){$('aV').setCustomValidity('Informe um valor maior que zero, como 12,50.');$('aV').reportValidity();return}
+  if(!duplicateOK(desc,$('aD').value,$('aT').value,v))return;
+  data.push({id:freshId(),d:$('aD').value,t:$('aT').value,desc,v,s:$('aS').value});
   const added=data[data.length-1];
   const outside=!pass(added)||(Q&&!norm(added.desc).includes(norm(Q)));
   $('addedNote').hidden=!outside;
@@ -1398,7 +1494,7 @@ $('addb').onclick=()=>{
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{threshold:.6}).observe(f)}
 })();
 
-let syncTm=null,lastPush=0,dirty=false,supabaseClient=null,currentUser=null;
+let syncTm=null,dirty=false,supabaseClient=null,currentUser=null;
 // Eventos avulsos, sem enviar dados a um serviço de calendário.
 function calendarEvent(row,now=new Date()){
   const stamp=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
@@ -1562,51 +1658,296 @@ $('alertSave').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   $('alertInfo').textContent='Abra o arquivo .ics e confirme os avisos no Calendário. No iPhone, você também pode importar o anexo pelo Mail.';
 };
-const setSync=m=>{const n=$('syncN');if(n)n.textContent=m};
+const setSync=(m,state='')=>{const n=$('syncN');n.textContent=m;n.dataset.state=state};
 const hhmm=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-function pushCloud(){
-  if(!supabaseClient||!currentUser)return Promise.resolve(false);
-  lastPush=Date.now();setSync('Salvando na nuvem…');
-  return supabaseClient.from('finance_data').upsert({
-    user_id:currentUser.id,rows:data,initial_balance:ini,updated_at:(window.__lastTs=new Date().toISOString())
-  },{onConflict:'user_id'}).then(({error})=>{
-    if(error)throw error;dirty=false;setSync('Salvo na nuvem ✓ às '+hhmm());return true;
-  }).catch(()=>{setSync('Erro ao salvar na nuvem. Verifique sua conexão.');return false});
+let baseline=null,revision=null,serial=0,running=null,conflict=null,stored=false,ready=false,closed=false;
+const draftKey=()=> 'of-draft-v2:'+currentUser.id;
+const devicePage=freshId();
+let inherited=null;
+const slot=()=>draftKey()+':'+devicePage;
+function draftList(){
+ const list=[];
+ try{
+   for(const key of Object.keys(localStorage)){
+    if(!key.startsWith(draftKey()+':')||key===slot())continue;
+    try{
+     const draft=JSON.parse(localStorage.getItem(key));
+     if(draft.owner===currentUser.id&&validState(draft.base)&&validState(draft.local))list.push({key,...draft});
+    }catch{}
+   }
+ }catch{}
+ return list.sort((a,b)=>b.time-a.time);
 }
-function queueCloud(){dirty=true;if(!supabaseClient||!currentUser)return;clearTimeout(syncTm);syncTm=setTimeout(pushCloud,250)}
+function writeDraft(){
+ if(!currentUser||!baseline||closed)return false;
+ try{
+  localStorage.setItem(slot(),JSON.stringify({base:baseline,local:copyState(),owner:currentUser.id,time:Date.now(),token:freshId()}));
+  return true
+ }catch{return false}
+}
+function clearDraft(){
+ try{
+  localStorage.removeItem(slot());
+  if(inherited&&JSON.parse(localStorage.getItem(inherited.key)||'null')?.token===inherited.token)localStorage.removeItem(inherited.key);
+ }catch{}
+ inherited=null;
+}
+function showPending(){
+ if(conflict){setSync('Há alterações diferentes para o mesmo registro. Revise antes de salvar.','warn');return}
+ setSync(stored?(navigator.onLine?'Alterações neste aparelho · Sincronização pendente':'Sem conexão · Alterações salvas neste aparelho'):'Não foi possível guardar neste aparelho. Mantenha a página aberta e tente salvar. ',stored?'warn':'error')
+}
+function save(){
+ if(!ready||closed)return;
+ if(conflict){conflict=null;$('resolveSync').hidden=true}
+ serial++;dirty=true;stored=writeDraft();showPending();
+ clearTimeout(syncTm);syncTm=setTimeout(syncNow,250)
+}
+function useState(value){
+ data=value.rows.map(r=>({...r}));ini=value.ini;fIni();render()
+}
+const editing=()=>!!document.activeElement?.closest('#tb input,#tb select,#aIni')||$('receiptDialog').open;
+async function boundedQuery(query){
+ const controller=new AbortController();
+ const limit=setTimeout(()=>controller.abort(),15000);
+ try{
+   if(query.abortSignal)query=query.abortSignal(controller.signal);
+   return await query.maybeSingle()
+ }finally{clearTimeout(limit)}
+}
+async function readRemote(){
+ const {data:r,error}=await boundedQuery(supabaseClient.from('finance_data').select('rows,initial_balance,updated_at').eq('user_id',currentUser.id));
+ if(error)throw error;
+ const value={rows:r?.rows??[],ini:Number(r?.initial_balance??0)};
+ if(!validState(value))throw Error('invalid-state');
+ return {value,stamp:r?.updated_at??null,exists:!!r}
+}
+async function writeRemote(remote,value){
+ if(!validState(value))throw Error('invalid-state');
+ const table=supabaseClient.from('finance_data');
+ const payload={rows:value.rows,initial_balance:value.ini};
+ let request;
+ if(remote.exists){
+  request=table.update(payload).eq('user_id',currentUser.id);
+  request=remote.stamp===null?request.is('updated_at',null):request.eq('updated_at',remote.stamp)
+ }else request=table.insert({...payload,user_id:currentUser.id});
+ const {data:r,error}=await boundedQuery(request.select('updated_at'));
+ if(error&&error.code!=='23505')throw error;
+ return r
+}
+function reportOK(){
+ const count=draftList().length;
+ if(count)setSync('Sincronizado · Há outras edições locais em Histórico e lixeira.','warn');
+ else setSync('Sincronizado às '+hhmm()+' ✓','ok')
+}
+async function exchange(){
+ if(!ready||closed||conflict)return false;
+ if(!navigator.onLine){if(dirty)showPending();else setSync('Sem conexão · Exibindo a última leitura','warn');return false}
+ try{
+  for(let attempt=0;attempt<4;attempt++){
+    const generation=serial;
+    const remote=await readRemote();
+    if(closed)return false;
+    if(generation!==serial)continue;
+    if(!dirty){
+     if(!editing()&&revision!==remote.stamp){
+      baseline=remote.value;revision=remote.stamp;useState(baseline)
+     }
+     if(!editing()||revision===remote.stamp)reportOK();return true
+    }
+    const local=copyState();
+    const result=mergeState(baseline,local,remote.value);
+    if(result.conflicts.length){
+      conflict={remote,items:result.conflicts};$('resolveSync').hidden=false;showPending();return false
+    }
+    const merged=result.value;
+    let stamp=remote.stamp;
+    if(!sameState(merged,remote.value)){
+      const response=await writeRemote(remote,merged);
+      if(closed)return false;
+      if(!response)continue;
+      stamp=response.updated_at
+    }
+    if(generation!==serial){
+     baseline=local;stored=writeDraft();continue
+    }
+    baseline=merged;revision=stamp;dirty=false;clearDraft();
+    if(!sameState(local,merged)){
+     if(!editing())useState(merged);
+     else {baseline=local;revision='refresh'}
+    }
+    reportOK();return true
+  }
+  setSync('Mudanças simultâneas. Nova tentativa em breve.','warn')
+ }catch(err){
+  if(err.message==='invalid-state')setSync('Dados inconsistentes. Gravação interrompida para proteger a conta.','error');
+  else if(dirty)showPending();
+  else setSync('Não foi possível atualizar. Tentando novamente…','warn')
+ }
+ return false
+}
+function syncNow(){
+ if(running)return running;
+ running=exchange().finally(()=>{running=null});
+ return running
+}
 async function startPrivateSync(){
-  try{
-    const cfg=window.ORG_FINANCE_CONFIG||{};
-    if(!window.supabase||!cfg.url||!cfg.anonKey||cfg.url.includes('COLE_AQUI')){setSync('Configure o Supabase para ativar a sincronização.');return}
-    const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
-    supabaseClient=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
-    const {data:{session},error}=await supabaseClient.auth.getSession();
-    if(error||!session){setSync('Entre na sua conta para sincronizar.');return}
-    const access=await window.checkAccess();
-    if(access===false)return;
-    currentUser=session.user;
-    window.startUsers(currentUser,access).catch(console.error);
-    if(window.Notification?.permission==='granted')preparePush();
-    const remoteP=supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
-    supabaseClient.channel('finance-'+currentUser.id)
-      .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},payload=>{
-        if(dirty||!payload.new)return;
-        const d=payload.new;window.__lastTs=d.updated_at;data=Array.isArray(d.rows)?d.rows.map(x=>({...x})):data;ini=Number(d.initial_balance)||0;
-        try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
-        fIni();render();setSync('Sincronizado em tempo real ✓ às '+hhmm());
-      }).subscribe(status=>{if(status==='SUBSCRIBED'){setSync('Sincronização em tempo real ativa ✓');if(window.pullCloud)window.pullCloud()}});
-    const {data:remote,error:readError}=await remoteP;
-    if(readError)throw readError;
-    if(remote){
-      window.__lastTs=remote.updated_at;
-      data=Array.isArray(remote.rows)?remote.rows.map(x=>({...x})):data;ini=Number(remote.initial_balance)||0;
-      try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
-      fIni();render();
-    }else await pushCloud();
-  }catch(e){console.error(e);setSync('Falha na sincronização. Confira a configuração do Supabase.')}
-  finally{window.__synced=true;const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(window.__reveal)window.__reveal();else document.body.classList.remove('wait')},0)));(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go)}
+ const cfg=window.ORG_FINANCE_CONFIG||{};
+ try{
+  if(!window.supabase||!cfg.url||!cfg.anonKey)throw Error('config');
+  const projectUrl=String(cfg.url).trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
+  supabaseClient=window.__sb||(window.__sb=window.supabase.createClient(projectUrl,cfg.anonKey));
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error||!session){$('login').hidden=false;return}
+  const access=await window.checkAccess();
+  if(!access)return;
+  currentUser=session.user;
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   if(!closed&&(event==='SIGNED_OUT'||(session&&session.user.id!==currentUser.id))){
+    closed=true;document.querySelector('.wrap').hidden=true;location.reload()
+   }
+  });
+  let remote=await readRemote();
+  if(closed)return;
+  if(!remote.exists){
+    await writeRemote(remote,remote.value);
+    remote=await readRemote();
+    if(!remote.exists)throw Error('not-initialized')
+  }
+  revision=remote.stamp;baseline=remote.value;
+  const pending=draftList();
+  if(pending.length===1){
+    inherited=pending[0];baseline=inherited.base;dirty=true;useState(inherited.local);stored=true
+  }else useState(baseline);
+  ready=true;
+  if(dirty){showPending();syncNow()}else reportOK();
+  window.startUsers(currentUser,access).catch(console.error);
+  if(window.Notification?.permission==='granted')preparePush();
+  supabaseClient.channel('finance-'+currentUser.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},()=>{if(!dirty&&!document.hidden)syncNow()})
+    .subscribe();
+ }catch(e){
+  if(!ready){
+   window.addEventListener('online',()=>location.reload(),{once:true});
+   $('blockedScr').hidden=false;
+   $('blockedScr').firstChild.textContent='Não foi possível carregar sua conta. Verifique a conexão e tente novamente. ';
+   $('blockedExit').textContent='Tentar novamente';$('blockedExit').onclick=()=>location.reload();
+  }
+ }finally{
+  window.__synced=ready;
+  if(ready&&!closed){document.querySelector('.wrap').hidden=false;renderBars()}
+  document.body.classList.remove('wait')
+ }
 }
 document.addEventListener('DOMContentLoaded',startPrivateSync);
+function refreshFinance(){if(ready&&!closed&&!document.hidden&&!conflict)syncNow()}
+setInterval(refreshFinance,12000);
+for(const event of ['online','focus','pageshow'])window.addEventListener(event,refreshFinance);
+document.addEventListener('visibilitychange',refreshFinance);
+window.addEventListener('offline',()=>{if(dirty)showPending();else setSync('Sem conexão · Exibindo a última leitura','warn')});
+window.addEventListener('beforeunload',e=>{if(dirty&&!stored){e.preventDefault();e.returnValue=''}});
+const recovery=$('recovery'),contentBox=$('recoveryContent'),feedback=$('recoveryFeedback');
+let versions=[],pendingDrafts=[],historyPage='',historyRun=0;
+const versionDate=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Fortaleza'});
+const historyButton=(action,label,index=0)=>'<button type="button" data-action="'+action+'" data-index="'+index+'">'+label+'</button>';
+function explainConflict(value){
+ if(typeof value==='number')return 'Saldo inicial '+cash(value);
+ if(!value.length)return 'Excluído';
+ return value.map(r=>esc(r.desc)+' · '+planBR(r.d)+' · '+cash(r.v)+' · '+r.s).join('<br>')
+}
+function reviewConflict(){
+ if(!conflict)return;
+ historyRun++;$('recoveryTitle').textContent='Revisar conflito';
+ $('recoveryTabs').hidden=true;feedback.textContent='';
+ contentBox.innerHTML='<p>Escolha a versão dos itens abaixo. As demais alterações serão combinadas.</p>'+conflict.items.map(c=>'<div class="revision"><div><strong>Neste aparelho</strong><br>'+(c.duplicate?'Possível duplicidade · ':'')+explainConflict(c.mine)+'</div><div><strong>Na nuvem</strong><br>'+explainConflict(c.theirs)+'</div></div>').join('')+historyButton('local','Usar deste aparelho')+historyButton('remote','Usar da nuvem')+(conflict.items.every(c=>c.duplicate)?historyButton('both','Manter ambos'):'');
+ if(!recovery.open)recovery.showModal()
+}
+$('resolveSync').onclick=reviewConflict;
+$('closeRecovery').onclick=()=>recovery.close();
+async function historyPageLoad(page){
+ const run=++historyRun;
+ historyPage=page;
+ $('recoveryTitle').textContent='Histórico e lixeira';$('recoveryTabs').hidden=false;
+ feedback.textContent='';contentBox.textContent='Carregando…';
+ for(const el of $('recoveryTabs').querySelectorAll('button'))el.setAttribute('aria-pressed',el.dataset.action===page);
+ pendingDrafts=draftList().filter(d=>!inherited||inherited.token!==d.token);
+ const drafts=pendingDrafts.map((d,i)=>'<div class="revision"><div>Edição local · '+versionDate(d.time)+'<br><small>'+d.local.rows.length+' lançamentos</small></div>'+historyButton('draft','Recuperar',i)+'</div>').join('');
+ let result;
+ try{result=await supabaseClient.rpc('of_finance_history',{})}catch{}
+ if(run!==historyRun)return;
+ if(!result||result.error){contentBox.innerHTML=drafts+'<p>Histórico indisponível. Verifique a conexão.</p>';return}
+ versions=result.data;
+ const trash=page==='trash';
+ const entries=versions.map((v,i)=>{
+  if(trash&&!v.removed)return '';
+  const title=trash?v.removed+' excluído(s)':v.added+' inclusões · '+v.edited+' edições · '+v.removed+' exclusões'+(v.balance?' · Saldo inicial alterado':'');
+  return '<div class="revision"><div><b>'+versionDate(v.at)+'</b><br><small>'+title+'</small></div>'+historyButton(trash?'recover':'restore',trash?'Ver excluídos':'Versão anterior',i)+'</div>'
+ }).join('');
+ contentBox.innerHTML=drafts+'<p>Últimas 50 alterações sincronizadas · Horário de Fortaleza</p>'+(entries||'<p>'+(trash?'Lixeira vazia.':'Nenhuma alteração registrada ainda.')+'</p>')
+}
+$('historyBtn').onclick=()=>{if(conflict)return reviewConflict();recovery.showModal();historyPageLoad('history')};
+function exportFinance(){
+ if(!ready||!confirm('Baixar arquivo com todos os valores financeiros desta conta? Guarde-o em um local privado.'))return;
+ const blob=new Blob([JSON.stringify({format:'of-backup-1',owner:currentUser.id,savedAt:new Date().toISOString(),...copyState()})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='financeiro-'+localDay()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function restoreState(value,label){
+ if(!validState(value))throw Error('Backup inválido ou incompatível.');
+ if(sameState(value,copyState()))throw Error('Estes dados já estão no painel.');
+ if(!confirm(label+' São '+value.rows.length+' lançamentos. A versão atual será substituída e ficará no histórico após sincronizar.'))return;
+ useState(value);save();recovery.close()
+}
+let deletedGroups=[];
+function requireClean(){
+ if(!ready||dirty||conflict||closed)throw Error('Sincronize as alterações pendentes antes de restaurar.')
+}
+$('backupFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  const obj=JSON.parse(await file.text());
+  requireClean();
+  if(obj.format!=='of-backup-1'||obj.owner!==currentUser.id)throw Error();
+  restoreState(obj,'Importar este backup?')
+ }catch{feedback.textContent='Confira a sincronização e selecione um backup válido desta conta.'}
+};
+recovery.onclick=async e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const op=b.dataset.action,i=Number(b.dataset.index);
+ feedback.textContent='';
+ try{
+  if(op==='history'||op==='trash')return historyPageLoad(op);
+  if(op==='backup')return exportFinance();
+  if(op==='import'){$('backupFile').click();return}
+  if(op==='local'||op==='remote'||op==='both'){
+   if(!conflict||!confirm('Aplicar a versão selecionada aos itens em conflito?'))return;
+   const remote=conflict.remote;
+   const result=mergeState(baseline,copyState(),remote.value,op);
+   baseline=remote.value;revision=remote.stamp;conflict=null;$('resolveSync').hidden=true;
+   useState(result.value);save();recovery.close();return
+  }
+  requireClean();
+  if(op==='draft'){
+   const draft=pendingDrafts[i];
+   if(!confirm('Combinar esta edição local com a versão atual?'))return;
+   inherited=draft;baseline=draft.base;useState(draft.local);save();recovery.close();return
+  }
+  if(op==='recoverGroup'){
+   const group=deletedGroups[i];
+   if(group.some(r=>data.some(x=>String(x.id)===String(r.id)||(r.plan&&r.plan===x.plan))))throw Error('Este item já existe no painel.');
+   if(!confirm('Restaurar '+group.length+' lançamento(s) de '+group[0].desc+'?'))return;
+   data.push(...group);save();render();recovery.close();return
+  }
+  const v=versions[i],run=++historyRun,rev=revision;
+  b.disabled=true;
+  const result=await supabaseClient.rpc('of_finance_history',{requested_id:v.id});
+  if(run!==historyRun||!recovery.open)return;
+  requireClean();
+  if(rev!==revision||result.error||!result.data)throw Error('A lista mudou. Reabra o histórico e tente novamente.');
+  if(op==='restore')return restoreState(result.data,'Restaurar a versão anterior a '+versionDate(v.at)+'?');
+  deletedGroups=[...groupsOf(result.data.removed).values()];
+  contentBox.innerHTML='<p>Excluídos em '+versionDate(v.at)+'</p>'+deletedGroups.map((group,k)=>'<div class="revision"><div><b>'+esc(group[0].desc)+'</b><br><small>'+group.length+' lançamento(s) · '+cash(sum(group))+'</small></div>'+historyButton('recoverGroup','Restaurar',k)+'</div>').join('')
+ }catch(err){feedback.textContent=err.message||'Não foi possível restaurar.'}
+ finally{b.disabled=false}
+};
 
 render();
 let barW=0;const onSize=()=>{const w=$('bars').clientWidth;if(w!==barW){barW=w;renderBars()}};
@@ -1851,33 +2192,13 @@ window.checkAccess=async function(){
  };
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
  $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
- const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{await stopDevicePush();if(client)await client.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY2)}catch(e){}location.reload()};
-})();
-</script>
-<script>
-/* ---- Reforço da sincronização entre dispositivos (busca mudanças mesmo se o tempo real falhar) ---- */
-(()=>{
- let busy=false;
- window.pullCloud=async function(){
-  if(busy||!window.__synced||!supabaseClient||!currentUser||dirty)return;
-  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
-  busy=true;
-  try{
-   const {data:r,error}=await supabaseClient.from('finance_data').select('*').eq('user_id',currentUser.id).maybeSingle();
-   if(error||!r||dirty)return;
-   if(Date.parse(r.updated_at)===Date.parse(window.__lastTs))return;
-   window.__lastTs=r.updated_at;
-   data=Array.isArray(r.rows)?r.rows.map(x=>({...x})):data;ini=Number(r.initial_balance)||0;
-   try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY2,String(ini))}catch(e){}
-   fIni();render();setSync('Atualizado de outro dispositivo ✓ às '+hhmm());
-  }catch(e){console.error(e)}finally{busy=false}
+ const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{
+  if(dirty&&!stored){alert('Há alterações sem cópia local. Salve antes de sair.');return}
+  if(dirty&&!confirm('Existem alterações pendentes neste aparelho. Sair e tentar sincronizar no próximo acesso?'))return;
+  closed=true;
+  try{await stopDevicePush()}catch{}
+  try{if(client)await client.auth.signOut({scope:'local'})}finally{location.reload()}
  };
- const go=()=>{if(document.hidden)return;if(dirty&&supabaseClient&&currentUser&&Date.now()-lastPush>10000){pushCloud();return}window.pullCloud()};
- setInterval(go,8000);
- document.addEventListener('visibilitychange',go);
- window.addEventListener('focus',go);
- window.addEventListener('online',go);
- window.addEventListener('pageshow',go);
 })();
 </script>
 </body>
