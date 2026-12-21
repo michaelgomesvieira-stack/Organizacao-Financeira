@@ -1062,7 +1062,7 @@ function rowHtml(r){
   const o=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
   return `<tr data-id="${r.id}" data-t="${r.t}"><td class="rowDate"><span class="rowDateText" aria-hidden="true">${esc(rowDateText(r.d))}</span><input type="date" aria-label="Data do lançamento" data-f="d" value="${esc(r.d)}"></td>`+
    `<td><select data-f="t" ${r.plan?'disabled':''} class="${r.t==='ENTRADA'?'in-t':'out-t'}">${o(['ENTRADA','SAÍDA'],r.t)}</select></td>`+
-   `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>· Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
+   `<td>${r.plan?`<span class="partLabel"><span class="partName" data-name="${esc(r.desc)}"><input data-f="desc" list="dl" aria-label="Descrição da compra" title="${esc(r.desc)}" value="${esc(r.desc)}"></span><small>Parcela ${+r.part}/${+r.parts}</small></span>`:`<input data-f="desc" list="dl" value="${esc(r.desc)}">`}</td>`+
    `<td class="num ${r.t==='ENTRADA'?'in-t':'out-t'}"><input type="text" inputmode="decimal" class="brl" data-f="v" value="${fmtBR(r.v)}" autocomplete="off"></td>`+
    `<td><select data-f="s" class="${r.s==='PENDENTE'?'pend':'paid'}">${o(['PAGO','PENDENTE'],r.s)}</select></td>`+
    `<td class="mc">${MES[mo(r)]}/${yr(r)}</td>`+
