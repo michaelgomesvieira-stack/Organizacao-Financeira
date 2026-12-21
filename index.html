@@ -1099,7 +1099,7 @@ function receiptTag(r){
   if(!r.receiptGroup||r.t!=='ENTRADA')return '';
   return '<small class="receiptTag">'+(r.s==='PAGO'?'Recebimento':'Restante')+'</small>';
 }
-const partialOption='<option value="partial">Receber parte…</option>';
+const partialOption='<option value="partial">RECEBER PARTE</option>';
 const receiptDialog=$('receiptDialog');
 let receiptSource=null;
 function receiptPreview(){
