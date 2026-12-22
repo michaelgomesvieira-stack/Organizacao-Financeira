@@ -767,31 +767,87 @@ body:has(#usersDlg[open]){overflow:hidden}
 #recovery [data-action="applyChoices"]{background:#124cc2;color:white;width:100%;min-height:44px}
 </style>
 <style>
-#walletTitle,.walletFoot,#wallet .panelHead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.walletFoot,#wallet .panelHead{justify-content:space-between}
-#wallet small,#wallet label,#walletSummary span{font-size:14px;color:var(--mu);display:block}
-#wallet .note{margin:9px 0}
+#wallet{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#walletTitle,#wallet .panelHead,#wallet .walletTools,#wallet .walletActions,#walletForm>div{display:flex;align-items:center;gap:8px}
+#wallet .panelHead{justify-content:space-between;margin-bottom:16px}
+#walletTitle{margin:0}
+#walletTitle svg{color:var(--ac)}
+#wallet button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#wallet button:disabled{opacity:.55;cursor:default}
 #walletNew{background:var(--ac);color:white}
-#walletSummary:not(:empty),#walletForm:not([hidden]),#walletList article{display:grid;gap:12px;align-items:center}
-#walletSummary:not(:empty),#walletForm:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
-#walletSummary div{padding:14px;border-radius:12px;background:var(--s2);overflow-wrap:anywhere}
-#walletSummary b{font-size:clamp(18px,1.55vw,25px);display:block;margin-top:4px}
-#walletForm input,#walletForm select{box-sizing:border-box;display:block;width:100%;min-width:0;background:#fff;border:1px solid var(--bd);padding:8px;border-radius:9px;color:var(--tx);font:inherit;font-size:16px;height:44px;margin-top:5px}
-#walletForm label{min-width:0}
-#walletForm>div{display:flex;flex-wrap:wrap;gap:5px;align-self:end}
-#walletList article{grid-template-columns:1.6fr 1fr 1fr 1.2fr auto;border-top:1px solid var(--bd);padding:14px 0;overflow-wrap:anywhere}
-#wallet button[data-remove],#walletStatus.error,#wallet .loss{color:#bb2029}
-#wallet .gain{color:#097337}
-#walletList b{display:block;margin:3px 0}
-#wallet .walletFoot{margin-top:12px}
+#walletReload{width:42px;padding:0;background:white}
+#wallet small,#wallet label,#walletSummary span,#wallet .walletHead,#wallet details{font-size:14px;color:var(--mu);display:block}
+#walletSummary:not(:empty){display:grid;grid-template-columns:1fr 1fr 1.25fr;background:#f1f5fc;border-radius:14px;padding:17px 0;margin-bottom:18px}
+#walletSummary>div{padding:0 clamp(12px,1.5vw,24px)}
+#walletSummary>div+div{border-left:1px solid #d2dced}
+#walletSummary b{font-size:clamp(19px,1.55vw,25px);display:block;margin-top:5px}
+#walletSummary>div:nth-child(2) b{color:#0b4eca}
+#wallet .walletResult{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#wallet .walletResult em{font:700 13px Figtree,system-ui,sans-serif;border-radius:6px;padding:3px 7px;background:#e2e9f4}
+#wallet .gain{color:#08713d}
+#wallet .gain em{background:#d8f5e5}
+#wallet button[data-remove],#walletStatus.error,#wallet .loss{color:#b32332}
+#wallet .loss em{background:#ffe6e9}
+#walletList article,#wallet .walletHead{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.25fr 164px;gap:14px;align-items:center;text-align:right}
+#wallet .walletHead{font-weight:600;padding:10px 0}
+#walletList article{padding:15px 0;border-top:1px solid var(--bd)}
+#walletList article>div:first-child,#wallet .walletHead span:first-child{text-align:left}
+#walletList article>div:first-child small{margin-top:4px}
+#walletList .walletResult,#wallet .walletActions{justify-content:flex-end}
+#walletList .walletResult{flex-direction:column;align-items:flex-end;gap:3px}
+#walletList .walletLabel{display:none}
+#wallet .walletActions button{background:white;min-width:74px}
+#wallet details{border-top:1px solid var(--bd);padding-top:12px;line-height:1.5}
+#wallet details summary{cursor:pointer;font-weight:600;width:fit-content}
+#wallet details p{margin:6px 0 0}
+#walletStatus:empty{display:none}
+#walletStatus{margin:10px 0}
+#walletForm:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;background:#f7f9fd;border:1px solid var(--bd);padding:16px;border-radius:12px;margin-bottom:14px}
+#walletForm label{min-width:0;font-weight:600}
+#walletForm input,#walletForm select{box-sizing:border-box;display:block;width:100%;min-width:0;background:white;border:1px solid var(--bd);padding:8px;border-radius:9px;color:var(--tx);font:inherit;font-size:16px;height:44px;margin-top:5px}
+#walletForm>div{flex-wrap:wrap}
 .priv #walletForm input[inputmode=decimal]:not(:focus){filter:blur(7px)}
-@media(max-width:850px){
-#walletList article,#walletForm:not([hidden]),#walletSummary:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#walletSummary div:last-child,#walletForm label:first-child,#walletForm>div,#walletList article>div:first-child,#walletList article>div:last-child{grid-column:1/-1}
-#walletSummary div{padding:10px}
-#wallet button{min-height:42px}
-#walletNew{width:100%}
+@media(max-width:940px){
+ #wallet .walletHead{display:none}
+ #walletList:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+ #walletList article{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--bd);border-radius:13px;padding:14px;gap:11px}
+ #walletList .walletLabel{display:block;flex-shrink:0}
+ #walletList article>div:first-child{border-bottom:1px solid var(--bd);padding-bottom:10px}
+ #walletList article>div:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right}
+ #walletList .walletResult{flex-direction:row;align-items:center}
+ #wallet .walletActions{margin-top:auto;padding-top:3px}
+ #wallet .walletActions button{flex:1;min-height:44px}
+ #walletForm:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #walletForm>div{grid-column:1/-1}
 }
+@media(max-width:680px){
+ #wallet .panelHead{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:12px}
+ #wallet .walletTools{display:contents}
+ #walletNew{grid-column:1/-1;min-height:44px}
+ #walletSummary:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 0;row-gap:12px;margin-bottom:12px}
+ #walletSummary b{font-size:clamp(16px,4.6vw,20px)}
+ #walletSummary>div:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #d2dced;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #walletSummary .walletResult{margin:0}
+ #walletList:not(:empty),#walletForm:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #walletForm:not([hidden]){padding:12px;gap:10px}
+ #walletForm button{flex:auto;min-height:44px}
+ #walletForm input[type=date]{appearance:none;-webkit-appearance:none}
+}
+@media(max-width:360px){
+ #walletSummary:not(:empty){grid-template-columns:1fr;row-gap:8px}
+ #walletSummary>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #walletSummary>div+div{border-left:0}
+ #walletSummary b{margin:0}
+}
+#wallet .walletActions,#wallet .walletTools,#walletTitle{display:grid;grid-template-columns:auto auto;justify-content:start}
+#wallet .walletActions{justify-content:end}
+@media(max-width:940px){
+ #walletList article{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;align-items:start}
+ #walletList article>div.walletActions:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:end;width:100%;gap:10px}
+}
+@media(max-width:680px){#wallet .walletTools{display:contents}}
+@media(max-width:360px){#walletSummary>div:nth-child(2){border-left:none}}
+
 </style></head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -873,8 +929,7 @@ body:has(#usersDlg[open]){overflow:hidden}
   </section>
   <section class="panel purchases" id="wallet" aria-labelledby="walletTitle">
     <div class="panelHead"><h2 id="walletTitle"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>Investimentos</h2>
-    <button id="walletNew" aria-controls="walletForm" aria-expanded="false" disabled>+ Novo investimento</button></div>
-    <p class="note">Carteira separada do saldo e dos filtros de lançamentos. Atualize os valores manualmente.</p>
+    <div class="walletTools"><button id="walletReload" title="Atualizar carteira" aria-label="Atualizar carteira"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3m-1 7a9.2 9.2 0 0 0 17 3"/></svg></button><button id="walletNew" aria-controls="walletForm" aria-expanded="false" disabled>+ Novo investimento</button></div></div>
     <div id="walletSummary"></div>
     <form id="walletForm" hidden autocomplete="off">
       <label>Investimento<input id="assetName" maxlength="100" required placeholder="Ex. CDB Banco A"></label>
@@ -886,7 +941,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     </form>
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
-    <div class="walletFoot"><small>Os investimentos ficam fora do backup de lançamentos.</small><button id="walletReload">Atualizar carteira</button></div>
+    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos ficam separados do saldo, dos filtros e do backup de lançamentos.</p></details>
   </section>
   <div class="panel entries">
     <div class="lh"><h2>Lançamentos</h2><details id="initial"><summary>Saldo inicial</summary><label class="ini">Saldo inicial R$ <input type="text" class="brl" data-neg="1" id="aIni" placeholder="0,00" aria-label="Saldo inicial" autocomplete="off"></label></details></div>
@@ -2155,7 +2210,11 @@ const wallet=(()=>{
  const form=$('walletForm'),list=$('walletList'),summary=$('walletSummary');
  const table=()=>supabaseClient.from('finance_investments');
  const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?n:n&3|8).toString(16)});
- function notice(msg,error=false){$('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error)}
+ let messageTimer;
+ function notice(msg,error=false){
+  clearTimeout(messageTimer);
+  if(!error&&/^Investimento (salvo|excluído)/.test(msg))messageTimer=setTimeout(()=>notice(''),3500);
+  $('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error)}
  function lock(flag){
   busy=flag;
   for(const el of $('wallet').querySelectorAll('button,select,input'))el.disabled=flag;
@@ -2163,17 +2222,17 @@ const wallet=(()=>{
  }
  function result(cost,value){
   const diff=value-cost;
-  const pct=hide||!cost?'':' · '+(diff/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
-  return '<b class="'+(hide||!diff?'':diff>0?'gain':'loss')+'">'+cash(diff/100)+pct+'</b>'
+  const pct=hide||!cost?'':'<em>'+(diff/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})+'</em>';
+  return '<b class="walletResult '+(hide||!diff?'':diff>0?'gain':'loss')+'">'+cash(diff/100)+pct+'</b>'
  }
  function draw(){
   if(!loaded)return;
   let cost=0,value=0;
-  list.innerHTML=rows.map((r,i)=>{
+  list.innerHTML=(rows.length?'<div class="walletHead" aria-hidden="true"><span>Investimento</span><span>Investido</span><span>Valor atual</span><span>Resultado</span><span>Ações</span></div>':'')+rows.map((r,i)=>{
    cost+=r.invested;value+=r.valuation;
-   return '<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+'</small></div><div><small>Investido</small><b>'+cash(r.invested/100)+'</b></div><div><small>Valor atual</small><b>'+cash(r.valuation/100)+'</b></div><div><small>Resultado</small>'+result(r.invested,r.valuation)+'</div><div><button data-edit="'+i+'">Editar</button> <button data-remove="'+i+'">Excluir</button></div></article>'
+   return '<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+'</small></div><div><small class="walletLabel">Investido</small><b>'+cash(r.invested/100)+'</b></div><div><small class="walletLabel">Valor atual</small><b>'+cash(r.valuation/100)+'</b></div><div><small class="walletLabel">Resultado</small>'+result(r.invested,r.valuation)+'</div><div class="walletActions"><button aria-label="Editar '+esc(r.asset)+'" data-edit="'+i+'">Editar</button> <button aria-label="Excluir '+esc(r.asset)+'" data-remove="'+i+'">Excluir</button></div></article>'
   }).join('');
-  summary.innerHTML='<div><span>Total investido</span><b>'+cash(cost/100)+'</b></div><div><span>Valor atual</span><b>'+cash(value/100)+'</b></div><div><span>Ganho ou perda</span>'+result(cost,value)+'</div>';
+  summary.innerHTML='<div><span>Total investido</span><b>'+cash(cost/100)+'</b></div><div><span>Valor atual</span><b>'+cash(value/100)+'</b></div><div><span>Resultado</span>'+result(cost,value)+'</div>';
  }
  function closeForm(){
   form.reset();form.hidden=true;editingRow=null;newId=null;
