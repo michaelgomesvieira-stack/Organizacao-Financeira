@@ -1342,7 +1342,7 @@ function renderKpis(){
   }
   const walletBalance=wallet.balanceInfo();
   const walletNote=$('walletCashNote');
-  if(walletBalance){
+  if(walletBalance.flow!==null){
     balance+=walletBalance.flow;
     $('kBal').textContent=cash(balance/100);
     $('projection').textContent=cash((balance+pending)/100);
@@ -1350,7 +1350,7 @@ function renderKpis(){
     walletNote.textContent=walletBalance.error?'Carteira desatualizada · saldo da última leitura':'Investimentos: '+cash(walletBalance.flow/100);
   }else{
     $('kBal').textContent='—';$('projection').textContent='—';
-    walletNote.hidden=false;walletNote.textContent='Aguardando leitura da carteira';
+    walletNote.hidden=false;walletNote.textContent=walletBalance.error?'Carteira indisponível · atualize para calcular o saldo':'Aguardando leitura da carteira';
   }
   for(const k of Object.keys(totals)){
     const n=counts[k],label=k==='Pay'||k==='Get'?'pendência':'lançamento';
@@ -2391,10 +2391,11 @@ const wallet=(()=>{
   const today=localDay();s.snapshots=s.snapshots.filter(x=>x.date!==today);
   s.snapshots.push({date:today,cost:total(s,'invested'),value:total(s,'valuation')});s.snapshots.sort((a,b)=>a.date.localeCompare(b.date))
  }
- function initialSnapshot(s){if(!s.snapshots.length&&s.positions.length)snapshot(s)}
- function balanceInfo(){return loaded?{flow:flow(state),error:loadError}:null}
+ function initialSnapshot(s){if(!s.snapshots.length&&s.positions.length){const date=s.positions.map(r=>r.as_of).sort().pop();s.snapshots.push({date,cost:total(s,'invested'),value:total(s,'valuation')})}}
+ function balanceInfo(){return {flow:loaded?flow(state):null,error:loadError}}
  function graph(){
-  const pts=state.snapshots.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-180);
+  const chartState={...state,snapshots:state.snapshots.slice()};initialSnapshot(chartState);
+  const pts=chartState.snapshots.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-180);
   if(hide){$('walletGraph').textContent='Valores ocultos.';return}
   if(!pts.length){$('walletGraph').textContent='O histórico começará com o primeiro registro desta carteira.';return}
   if(pts.length===1){$('walletGraph').textContent='Primeira posição registrada em '+planBR(pts[0].date)+'. Novas datas irão formar o gráfico.';return}
@@ -2543,7 +2544,7 @@ const wallet=(()=>{
   const targets=state.positions.filter(supported);if(!targets.length){if(manual)notice('Ative a cotação automática de uma posição compatível.');return}
   lastQuoteCheck=Date.now();
   // Only ticker symbols are sent to the public quote service; no holdings or account details.
-  const currentVersion=version,next=clone(state);let updated=0,failed=0;lock(true);notice('Consultando cotações…');
+  const currentVersion=version,next=clone(state);initialSnapshot(next);let updated=0,failed=0;lock(true);notice('Consultando cotações…');
   try{
    const cache=new Map();
    for(const r of next.positions.filter(supported)){
