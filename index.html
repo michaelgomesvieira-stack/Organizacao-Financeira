@@ -848,7 +848,15 @@ body:has(#usersDlg[open]){overflow:hidden}
 @media(max-width:680px){#wallet .walletTools{display:contents}}
 @media(max-width:360px){#walletSummary>div:nth-child(2){border-left:none}}
 
-</style></head>
+</style><style>
+#wallet #walletToggle{background:transparent;border:0;padding:0;min-height:44px;color:inherit;font:inherit;gap:8px}
+#wallet #walletToggle:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#walletToggle[aria-expanded="false"] .walletArrow{transform:rotate(180deg)}
+#wallet #walletTools[hidden],#walletBody[hidden]{display:none}
+#wallet.walletClosed .panelHead{margin-bottom:0}
+@media(max-width:360px){#wallet #walletToggle{font-size:16px;gap:4px}}
+</style>
+</head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
   <h1>Organização Financeira</h1>
@@ -928,8 +936,9 @@ body:has(#usersDlg[open]){overflow:hidden}
     <p id="planNotice" role="status" class="note"></p>
   </section>
   <section class="panel purchases" id="wallet" aria-labelledby="walletTitle">
-    <div class="panelHead"><h2 id="walletTitle"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>Investimentos</h2>
-    <div class="walletTools"><button id="walletReload" title="Atualizar carteira" aria-label="Atualizar carteira"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3m-1 7a9.2 9.2 0 0 0 17 3"/></svg></button><button id="walletNew" aria-controls="walletForm" aria-expanded="false" disabled>+ Novo investimento</button></div></div>
+    <div class="panelHead"><h2 id="walletTitle"><button type="button" id="walletToggle" aria-expanded="true" aria-controls="walletTools walletBody" title="Ocultar investimentos"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>Investimentos<svg class="walletArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></h2>
+    <div id="walletTools" class="walletTools"><button id="walletReload" title="Atualizar carteira" aria-label="Atualizar carteira"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3m-1 7a9.2 9.2 0 0 0 17 3"/></svg></button><button id="walletNew" aria-controls="walletForm" aria-expanded="false" disabled>+ Novo investimento</button></div></div>
+    <div id="walletBody">
     <div id="walletSummary"></div>
     <form id="walletForm" hidden autocomplete="off">
       <label>Investimento<input id="assetName" maxlength="100" required placeholder="Ex. CDB Banco A"></label>
@@ -942,6 +951,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
     <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos ficam separados do saldo, dos filtros e do backup de lançamentos.</p></details>
+    </div>
   </section>
   <div class="panel entries">
     <div class="lh"><h2>Lançamentos</h2><details id="initial"><summary>Saldo inicial</summary><label class="ini">Saldo inicial R$ <input type="text" class="brl" data-neg="1" id="aIni" placeholder="0,00" aria-label="Saldo inicial" autocomplete="off"></label></details></div>
@@ -2057,7 +2067,7 @@ async function startPrivateSync(){
   if(pending.length===1){
     inherited=pending[0];baseline=inherited.base;dirty=true;useState(inherited.local);stored=true
   }else useState(baseline);
-  ready=true;wallet.reload();
+  ready=true;wallet.restoreView();wallet.reload();
   if(dirty){showPending();syncNow()}else reportOK();
   window.startUsers(currentUser,access).catch(console.error);
   if(window.Notification?.permission==='granted')preparePush();
@@ -2207,6 +2217,24 @@ recovery.onclick=async e=>{
 
 const wallet=(()=>{
  let rows=[],editingRow=null,busy=false,loaded=false,newId=null;
+ const toggle=$('walletToggle');
+ const viewKey=()=> 'of-wallet-collapsed:'+currentUser.id;
+ function setCollapsed(collapsed){
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  toggle.title=collapsed?'Mostrar investimentos':'Ocultar investimentos';
+  $('walletBody').hidden=$('walletTools').hidden=collapsed;
+  $('wallet').classList.toggle('walletClosed',collapsed)
+ }
+ function restoreView(){
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(viewKey())==='1'}catch{}
+  setCollapsed(collapsed)
+ }
+ toggle.onclick=()=>{
+  const collapsed=!$('walletBody').hidden;
+  setCollapsed(collapsed);
+  try{localStorage.setItem(viewKey(),collapsed?'1':'0')}catch{}
+ };
  const form=$('walletForm'),list=$('walletList'),summary=$('walletSummary');
  const table=()=>supabaseClient.from('finance_investments');
  const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?n:n&3|8).toString(16)});
@@ -2217,7 +2245,7 @@ const wallet=(()=>{
   $('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error)}
  function lock(flag){
   busy=flag;
-  for(const el of $('wallet').querySelectorAll('button,select,input'))el.disabled=flag;
+  for(const el of $('wallet').querySelectorAll('button,select,input'))if(el!==toggle)el.disabled=flag;
   $('walletNew').disabled=flag||!loaded||!form.hidden
  }
  function result(cost,value){
@@ -2307,7 +2335,7 @@ const wallet=(()=>{
  };
  window.addEventListener('online',()=>{if(form.hidden)reload()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&form.hidden)reload()});
- return {draw,reload}
+ return {draw,reload,restoreView}
 })();
 
 render();
