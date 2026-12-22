@@ -856,77 +856,6 @@ body:has(#usersDlg[open]){overflow:hidden}
 #wallet.walletClosed .panelHead{margin-bottom:0}
 @media(max-width:360px){#wallet #walletToggle{font-size:16px;gap:4px}}
 </style>
-<style>
-#walletSummary:not(:empty){grid-template-columns:repeat(4,minmax(0,1fr))}
-#walletSummary>div:last-child{grid-column:auto}
-#walletFlows{display:flex;gap:10px 20px;flex-wrap:wrap;margin:0 0 14px;color:var(--mu);font-size:13px}
-#walletFlows b{color:var(--tx);margin-left:3px}
-#wallet .walletHead,#walletList article{grid-template-columns:1.35fr .9fr .9fr 1fr minmax(245px,auto);gap:12px}
-#wallet .walletActions{grid-template-columns:repeat(3,auto)}
-#wallet .walletActions button{min-width:60px}
-#wallet .walletActions [data-move]{color:white;background:var(--ac);border-color:transparent}
-#wallet .walletSection{border-top:1px solid var(--bd);padding:12px 0}
-#wallet .walletSection summary{width:100%}
-#walletHistoryCount{color:var(--mu);font-weight:400;margin-left:7px}
-#wallet .walletCharts{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;margin-top:12px}
-#wallet h3{font-size:15px;margin:0 0 12px;color:var(--tx)}
-#walletGraph svg{width:100%;display:block;font:11px system-ui,sans-serif;fill:var(--mu)}
-#wallet .walletLegend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mu)}
-#walletAllocation>div{margin-bottom:12px}
-#wallet .walletAllocLabel{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-#wallet .walletTrack{height:9px;background:var(--s2);border-radius:9px;overflow:hidden;margin:6px 0}
-#wallet .walletTrack>div{height:100%;border-radius:9px}
-#wallet .walletEvent{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:9px 0;color:var(--tx)}
-#wallet .walletEvent>div:last-child{text-align:right}
-#wallet .walletHistorySelect{display:flex;align-items:center;gap:6px;margin:10px 0}
-#wallet .walletBackupTools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-#walletMove:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#f7f9fd;border:1px solid var(--bd);padding:14px;border-radius:12px;margin-bottom:12px}
-#walletMove h3,#walletMove .walletFormHint,#walletMove>div{grid-column:1/-1}
-#walletMove label[hidden],#walletForm label[hidden]{display:none}
-#walletMove label,#walletGoalForm label{min-width:0}
-#walletMove input:not([type=checkbox]),#walletMove select,#walletGoalForm input,#walletHistoryLimit{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--bd);background:white;color:var(--tx);height:42px;padding:8px;border-radius:8px;font:inherit;font-size:16px;margin-top:4px}
-#wallet .walletCheck{display:flex;gap:8px;align-items:center;align-self:center;font-weight:500}
-#wallet .walletCheck input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--ac)}
-#walletGoalStatus{margin:12px 0}
-#walletGoalForm{display:flex;gap:10px;align-items:end}
-#walletGoalForm label{flex:1;max-width:270px}
-#walletHistoryLimit{width:auto;margin:0}
-#walletCashNote{font-size:12px;display:block;margin-top:6px;white-space:normal;color:inherit;opacity:.92}
-.priv #walletMove input[inputmode=decimal]:not(:focus),.priv #walletGoal:not(:focus),.priv #assetQuantity:not(:focus){filter:blur(7px)}
-@media(max-width:1100px){
- #wallet .walletHead{display:none}
- #walletList:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- #walletList article{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;text-align:left;border:1px solid var(--bd);border-radius:13px;padding:14px;gap:11px}
- #walletList .walletLabel{display:block}
- #walletList article>div:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right}
- #walletList article>div.walletActions:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;align-self:end}
- #walletList article>div:first-child{border-bottom:1px solid var(--bd);padding-bottom:10px}
- #walletList .walletResult{flex-direction:row;align-items:center}
-}
-@media(max-width:680px){
- #walletSummary:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))}
- #walletSummary>div:last-child{display:block;border-left:1px solid #d2dced;border-top:0;padding-top:0}
- #walletSummary>div:nth-child(3){border-left:0}
- #walletSummary>div:nth-child(n+3){border-top:1px solid #d2dced;padding-top:9px}
- #walletList:not(:empty),#walletMove:not([hidden]),#wallet .walletCharts{grid-template-columns:minmax(0,1fr)}
- #walletFlows{display:grid;gap:5px}
- #wallet .walletBackupTools button{flex:1}
- #walletList .walletActions button{font-size:12px;padding:8px 4px}
-}
-@media(max-width:360px){
- #walletSummary:not(:empty){grid-template-columns:1fr}
- #walletSummary>div:last-child{display:flex;border-left:0}
- #walletSummary>div:nth-child(n+2){border-left:0;border-top:1px solid #d2dced;padding-top:8px}
-}
-</style>
-
-<style>
-#walletFlows>span{margin-right:14px}
-#wallet .walletLegend span+span{margin-left:12px}
-#walletGoalForm{align-items:flex-end}
-#walletGoalForm button{margin-left:6px}
-@media(max-width:680px){#walletFlows>span{margin-right:0}}
-</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -949,8 +878,8 @@ body:has(#usersDlg[open]){overflow:hidden}
   <div class="kpis" aria-label="Resumo financeiro">
     <div class="kpi bal">
       <button class="eye" id="eye" type="button" aria-pressed="false" title="Ocultar saldo"><svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M1 1l22 22"/></svg><span id="eyeT">Ocultar saldo</span></button>
-      <small title="Saldo inicial mais entradas pagas, menos saídas pagas, incluindo movimentações integradas de investimentos">Saldo atual</small><b id="kBal"></b>
-      <small id="walletCashNote" hidden></small><div class="forecast" title="Saldo atual mais todas as pendências a receber, menos todas as pendências a pagar">Saldo projetado <strong id="projection"></strong></div>
+      <small title="Saldo inicial mais todas as entradas pagas, menos todas as saídas pagas">Saldo atual</small><b id="kBal"></b>
+      <div class="forecast" title="Saldo atual mais todas as pendências a receber, menos todas as pendências a pagar">Saldo projetado <strong id="projection"></strong></div>
     </div>
     <div class="metric mIn"><span class="badgeIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg></span><div><span>Entradas</span><strong id="kIn"></strong><small id="cIn"></small></div></div>
     <div class="metric mOut"><span class="badgeIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19L19 5M6 5h13v13"/></svg></span><div><span>Saídas</span><strong id="kOut"></strong><small id="cOut"></small></div></div>
@@ -1010,57 +939,18 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div class="panelHead"><h2 id="walletTitle"><button type="button" id="walletToggle" aria-expanded="true" aria-controls="walletTools walletBody" title="Ocultar investimentos"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>Investimentos<svg class="walletArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></h2>
     <div id="walletTools" class="walletTools"><button id="walletReload" title="Atualizar carteira" aria-label="Atualizar carteira"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M21 10a9.2 9.2 0 0 0-17-3m-1 7a9.2 9.2 0 0 0 17 3"/></svg></button><button id="walletNew" aria-controls="walletForm" aria-expanded="false" disabled>+ Novo investimento</button></div></div>
     <div id="walletBody">
-    <div id="walletSummary"></div><div id="walletFlows"></div>
-<form id="walletMove" class="walletMoveForm" hidden autocomplete="off">
-  <h3 id="moveTitle"></h3>
-  <label>Movimentação<select id="moveKind"><option value="aporte">Aporte</option><option value="resgate">Resgate</option><option value="rendimento">Rendimento / dividendo</option></select></label>
-  <label id="moveAmountLabel">Valor (R$)<input id="moveAmount" required inputmode="decimal" placeholder="0,00"></label>
-  <label>Data<input id="moveDate" type="date" min="1900-01-01" required></label>
-  <label id="moveFullLabel" class="walletCheck" hidden><input id="moveFull" type="checkbox"> Resgate total (encerrar posição)</label>
-  <label id="moveCostLabel" hidden>Custo original da parte resgatada (R$)<input id="moveCost" inputmode="decimal" placeholder="0,00"></label>
-  <label id="moveValueLabel">Valor atual após a movimentação (R$)<input id="moveValue" inputmode="decimal" placeholder="0,00"></label>
-  <label class="walletCheck"><input type="checkbox" id="moveCash" checked> Atualizar também o saldo disponível</label>
-  <small class="walletFormHint">Desmarque se o valor já foi lançado ou pertencer a uma conta externa. Após aporte ou resgate, confira a quantidade de ativos em Editar.</small>
-  <div><button type="submit">Registrar</button> <button type="button" id="moveCancel">Cancelar</button></div>
-</form>
-
+    <div id="walletSummary"></div>
     <form id="walletForm" hidden autocomplete="off">
       <label>Investimento<input id="assetName" maxlength="100" required placeholder="Ex. CDB Banco A"></label>
       <label>Categoria<select id="assetClass"><option>Renda fixa</option><option>Ações</option><option>Fundos imobiliários</option><option>Fundos</option><option>ETFs</option><option>Criptoativos</option><option>Poupança</option><option>Outros</option></select></label>
       <label>Total investido (R$)<input id="assetCost" required inputmode="decimal" placeholder="0,00"></label>
       <label>Valor atual (R$)<input id="assetValue" required inputmode="decimal" placeholder="0,00"></label>
       <label>Data da posição<input id="assetDate" type="date" min="1900-01-01" required></label>
-      <label id="walletInitialMode">Como registrar<select id="assetInitialMode"><option value="initial">Posição existente / saldo já registrado</option><option value="aporte">Novo aporte · descontar do saldo</option></select></label>
-      <label>Código do ativo<input id="assetTicker" maxlength="12" placeholder="Ex. ITUB4" autocapitalize="characters"></label>
-      <label>Quantidade<input id="assetQuantity" type="number" min="0.00000001" max="1000000000" step="any" inputmode="decimal" placeholder="Opcional"></label>
-      <label class="walletCheck"><input id="assetAuto" type="checkbox"> Atualizar cotação automaticamente</label>
       <div><button type="submit">Salvar investimento</button> <button type="button" id="walletCancel">Cancelar</button></div>
     </form>
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
-<div class="walletSections">
- <details class="walletSection">
-  <summary>Composição e evolução</summary>
-  <div class="walletCharts"><div><h3>Distribuição da carteira</h3><div id="walletAllocation"></div></div><div><h3>Evolução diária</h3><div id="walletGraph"></div><small>Posições salvas pelo aplicativo, sem reconstrução de preços anteriores.</small></div></div>
- </details>
- <details class="walletSection">
-  <summary>Meta de patrimônio</summary>
-  <div id="walletGoalStatus"></div>
-  <form id="walletGoalForm" autocomplete="off"><label>Objetivo (R$)<input id="walletGoal" inputmode="decimal" placeholder="0,00"></label><button type="submit">Salvar meta</button></form>
-  <small>Valor zero remove a meta.</small>
- </details>
- <details class="walletSection">
-  <summary>Histórico de movimentações <span id="walletHistoryCount"></span></summary>
-  <label class="walletHistorySelect">Mostrar <select id="walletHistoryLimit"><option value="20">20 registros</option><option value="100">100 registros</option><option value="15000">Todos</option></select></label>
-  <div id="walletHistory"></div>
- </details>
- <details class="walletSection">
-  <summary>Backup e cotações</summary>
-  <div class="walletBackupTools"><button id="walletBackup" disabled>Baixar backup</button><button id="walletImportBtn" disabled>Restaurar backup</button><button id="walletQuote" disabled>Atualizar cotações</button><input id="walletBackupFile" type="file" accept=".json,application/json" hidden></div>
-  <p>O backup da carteira contém as posições, movimentações e metas. O backup dos lançamentos comuns continua separado. A cotação automática consulta a Brapi na abertura do aplicativo para PETR4, VALE3, MGLU3 e ITUB4, quando ativada e com quantidade informada. Pode haver atraso ou indisponibilidade. Outros ativos são atualizados manualmente.</p>
- </details>
-</div>
-
+    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos ficam separados do saldo, dos filtros e do backup de lançamentos.</p></details>
     </div>
   </section>
   <div class="panel entries">
@@ -1340,18 +1230,8 @@ function renderKpis(){
     const key=paid?(incoming?'In':'Out'):(incoming?'Get':'Pay');
     totals[key]+=v;counts[key]++;
   }
-  const walletBalance=wallet.balanceInfo();
-  const walletNote=$('walletCashNote');
-  if(walletBalance.flow!==null){
-    balance+=walletBalance.flow;
-    $('kBal').textContent=cash(balance/100);
-    $('projection').textContent=cash((balance+pending)/100);
-    walletNote.hidden=!walletBalance.flow&&!walletBalance.error;
-    walletNote.textContent=walletBalance.error?'Carteira desatualizada · saldo da última leitura':'Investimentos: '+cash(walletBalance.flow/100);
-  }else{
-    $('kBal').textContent='—';$('projection').textContent='—';
-    walletNote.hidden=false;walletNote.textContent=walletBalance.error?'Carteira indisponível · atualize para calcular o saldo':'Aguardando leitura da carteira';
-  }
+  $('kBal').textContent=cash(balance/100);
+  $('projection').textContent=cash((balance+pending)/100);
   for(const k of Object.keys(totals)){
     const n=counts[k],label=k==='Pay'||k==='Get'?'pendência':'lançamento';
     $('k'+k).textContent=cash(totals[k]/100);
@@ -2336,247 +2216,126 @@ recovery.onclick=async e=>{
 };
 
 const wallet=(()=>{
- const toggle=$('walletToggle'),form=$('walletForm'),list=$('walletList'),summary=$('walletSummary');
- const table=()=>supabaseClient.from('finance_wallets');
- const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?n:n&3|8).toString(16)});
- const empty=()=>({positions:[],events:[],snapshots:[],goal:0});
- const clone=x=>JSON.parse(JSON.stringify(x)), MAX=99999999999, MAXTOTAL=4503599627370495;
- let state=empty(),version=null,busy=false,loaded=false,editingId=null,operation=null,lastQuoteCheck=0,messageTimer,loadError=false;
+ let rows=[],editingRow=null,busy=false,loaded=false,newId=null;
+ const toggle=$('walletToggle');
  const viewKey=()=> 'of-wallet-collapsed:'+currentUser.id;
- const cashFmt=c=>cash(c/100), total=(s,k)=>s.positions.reduce((a,r)=>a+r[k],0);
- const flow=s=>s.events.reduce((a,r)=>a+r.flow,0);
- const amount=id=>toCents(parseBR($(id).value));
- const safe=(v,max=MAX)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
- const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d>='1900-01-01'&&d<=localDay();
- const uuid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/i.test(v);
- const categories=['Renda fixa','Ações','Fundos imobiliários','Fundos','ETFs','Criptoativos','Poupança','Outros'];
- const quotes=['PETR4','VALE3','MGLU3','ITUB4'];
- const supported=r=>r.auto===true&&r.category==='Ações'&&quotes.includes(r.ticker)&&Number.isFinite(r.quantity)&&r.quantity>0;
- const kinds={'initial':'Posição inicial','edit':'Atualização manual','aporte':'Aporte','resgate':'Resgate','rendimento':'Rendimento / dividendo','quote':'Cotação','remove':'Remoção','goal':'Meta'};
- function validate(s){
-  if(!s||!Array.isArray(s.positions)||!Array.isArray(s.events)||!Array.isArray(s.snapshots)||!safe(s.goal)||s.positions.length>1000||s.events.length>15000||s.snapshots.length>15000)return false;
-  const unique=(xs,k)=>new Set(xs.map(r=>r[k])).size===xs.length;
-  if(!s.positions.every(r=>r&&uuid(r.id)&&typeof r.asset==='string'&&r.asset.trim()&&r.asset.length<=100&&categories.includes(r.category)&&safe(r.invested)&&r.invested>0&&safe(r.valuation)&&dateOK(r.as_of)&&(!r.ticker||typeof r.ticker==='string'&&/^[A-Z0-9]{1,12}$/.test(r.ticker))&&(r.quantity==null||Number.isFinite(r.quantity)&&r.quantity>0&&r.quantity<=1000000000)&&(r.auto==null||typeof r.auto==='boolean'))||!unique(s.positions,'id'))return false;
-  if(!s.events.every(e=>e&&uuid(e.id)&&Object.prototype.hasOwnProperty.call(kinds,e.kind)&&typeof e.asset==='string'&&e.asset.length<=100&&dateOK(e.date)&&safe(e.amount)&&Number.isSafeInteger(e.flow)&&Math.abs(e.flow)<=MAX&&Number.isSafeInteger(e.gain)&&Math.abs(e.gain)<=MAX&&typeof e.recorded==='string'&&Number.isFinite(Date.parse(e.recorded))&&
-    (e.kind==='aporte'?[0,-e.amount].includes(e.flow)&&e.gain===0:e.kind==='resgate'?[0,e.amount].includes(e.flow):e.kind==='rendimento'?[0,e.amount].includes(e.flow)&&e.gain===e.amount:e.flow===0&&e.gain===0)
-  )||!unique(s.events,'id'))return false;
-  if(!s.snapshots.every(r=>r&&dateOK(r.date)&&safe(r.cost,MAXTOTAL)&&safe(r.value,MAXTOTAL))||!unique(s.snapshots,'date'))return false;
-  return safe(total(s,'invested'),MAXTOTAL)&&safe(total(s,'valuation'),MAXTOTAL)&&Math.abs(flow(s))<=MAXTOTAL&&JSON.stringify(s).length<3500000
- }
  function setCollapsed(collapsed){
-  toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=collapsed?'Mostrar investimentos':'Ocultar investimentos';
-  $('walletBody').hidden=$('walletTools').hidden=collapsed;$('wallet').classList.toggle('walletClosed',collapsed)
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  toggle.title=collapsed?'Mostrar investimentos':'Ocultar investimentos';
+  $('walletBody').hidden=$('walletTools').hidden=collapsed;
+  $('wallet').classList.toggle('walletClosed',collapsed)
  }
- function restoreView(){let collapsed=false;try{collapsed=localStorage.getItem(viewKey())==='1'}catch{}setCollapsed(collapsed)}
- toggle.onclick=()=>{const collapsed=!$('walletBody').hidden;setCollapsed(collapsed);try{localStorage.setItem(viewKey(),collapsed?'1':'0')}catch{}};
+ function restoreView(){
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(viewKey())==='1'}catch{}
+  setCollapsed(collapsed)
+ }
+ toggle.onclick=()=>{
+  const collapsed=!$('walletBody').hidden;
+  setCollapsed(collapsed);
+  try{localStorage.setItem(viewKey(),collapsed?'1':'0')}catch{}
+ };
+ const form=$('walletForm'),list=$('walletList'),summary=$('walletSummary');
+ const table=()=>supabaseClient.from('finance_investments');
+ const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?n:n&3|8).toString(16)});
+ let messageTimer;
  function notice(msg,error=false){
-  clearTimeout(messageTimer);$('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error);
-  if(!error&&/^Investimento (salvo|excluído)|^Movimentação registrada/.test(msg))messageTimer=setTimeout(()=>notice(''),4500)
- }
+  clearTimeout(messageTimer);
+  if(!error&&/^Investimento (salvo|excluído)/.test(msg))messageTimer=setTimeout(()=>notice(''),3500);
+  $('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error)}
  function lock(flag){
   busy=flag;
   for(const el of $('wallet').querySelectorAll('button,select,input'))if(el!==toggle)el.disabled=flag;
-  $('walletNew').disabled=flag||!loaded||!form.hidden||!$('walletMove').hidden;
-  $('walletQuote').disabled=flag||!loaded||!state.positions.some(supported);$('walletBackup').disabled=flag||!loaded;$('walletImportBtn').disabled=flag||!loaded
+  $('walletNew').disabled=flag||!loaded||!form.hidden
  }
- function result(cost,value,percent=true){
+ function result(cost,value){
   const diff=value-cost;
-  const pct=hide||!cost||!percent?'':'<em>'+(diff/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})+'</em>';
-  return '<b class="walletResult '+(hide||!diff?'':diff>0?'gain':'loss')+'">'+cashFmt(diff)+pct+'</b>'
- }
- function event(s,kind,r,date,amount=0,flow=0,gain=0){
-  s.events.push({id:uid(),kind,asset:r?.asset||'',date,amount,flow,gain,recorded:new Date().toISOString()})
- }
- function snapshot(s){
-  const today=localDay();s.snapshots=s.snapshots.filter(x=>x.date!==today);
-  s.snapshots.push({date:today,cost:total(s,'invested'),value:total(s,'valuation')});s.snapshots.sort((a,b)=>a.date.localeCompare(b.date))
- }
- function initialSnapshot(s){if(!s.snapshots.length&&s.positions.length){const date=s.positions.map(r=>r.as_of).sort().pop();s.snapshots.push({date,cost:total(s,'invested'),value:total(s,'valuation')})}}
- function balanceInfo(){return {flow:loaded?flow(state):null,error:loadError}}
- function graph(){
-  const chartState={...state,snapshots:state.snapshots.slice()};initialSnapshot(chartState);
-  const pts=chartState.snapshots.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-180);
-  if(hide){$('walletGraph').textContent='Valores ocultos.';return}
-  if(!pts.length){$('walletGraph').textContent='O histórico começará com o primeiro registro desta carteira.';return}
-  if(pts.length===1){$('walletGraph').textContent='Primeira posição registrada em '+planBR(pts[0].date)+'. Novas datas irão formar o gráfico.';return}
-  const W=600,H=160,L=76,R=18,T=13,B=27;const high=Math.max(1,...pts.map(x=>Math.max(x.cost,x.value)));
-  const firstDay=Date.parse(pts[0].date),daySpan=Date.parse(pts[pts.length-1].date)-firstDay;
-  const x=i=>L+(Date.parse(pts[i].date)-firstDay)*(W-L-R)/daySpan,y=v=>T+(1-v/high)*(H-T-B);
-  let svg='<svg viewBox="0 0 600 160" role="img" aria-label="Evolução diária do capital investido e do valor da carteira">';
-  for(let i=0;i<=3;i++){const n=high*i/3;svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#dce3ef"/><text x="'+(L-4)+'" y="'+(y(n)+4)+'" text-anchor="end">'+esc(new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(n/100))+'</text>'}
-  for(const [k,col] of [['cost','#52617e'],['value','#0951dc']]){svg+='<polyline fill="none" stroke="'+col+'" stroke-width="2.5" points="'+pts.map((p,i)=>x(i)+','+y(p[k])).join(' ')+'"/>';for(const [i,p] of pts.entries())svg+='<circle cx="'+x(i)+'" cy="'+y(p[k])+'" r="2.6" fill="'+col+'"><title>'+planBR(p.date)+' · '+cashFmt(p[k])+'</title></circle>'}
-  svg+='<text x="'+L+'" y="155">'+planBR(pts[0].date)+'</text><text x="'+(W-R)+'" y="155" text-anchor="end">'+planBR(pts[pts.length-1].date)+'</text></svg>';
-  $('walletGraph').innerHTML=svg+'<div class="walletLegend"><span>● Capital investido</span><span style="color:#0951dc">● Valor atual</span></div>'
+  const pct=hide||!cost?'':'<em>'+(diff/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})+'</em>';
+  return '<b class="walletResult '+(hide||!diff?'':diff>0?'gain':'loss')+'">'+cash(diff/100)+pct+'</b>'
  }
  function draw(){
   if(!loaded)return;
-  const rows=state.positions,cost=total(state,'invested'),value=total(state,'valuation'),cashDelta=flow(state);
-  const dividend=state.events.filter(e=>e.kind==='rendimento').reduce((a,e)=>a+e.amount,0);
-  const realized=state.events.filter(e=>e.kind==='resgate').reduce((a,e)=>a+e.gain,0);
-  summary.innerHTML='<div><span>Total investido</span><b>'+cashFmt(cost)+'</b></div><div><span>Valor atual</span><b>'+cashFmt(value)+'</b></div><div><span>Resultado da posição</span>'+result(cost,value,false)+'</div><div><span>Retorno da posição</span><b class="'+(hide?'':value>=cost?'gain':'loss')+'">'+(hide?'••••':cost?((value-cost)/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}):'—')+'</b></div>';
-  list.innerHTML=(rows.length?'<div class="walletHead" aria-hidden="true"><span>Investimento</span><span>Investido</span><span>Valor atual</span><span>Resultado</span><span>Ações</span></div>':'<p class="note">Sua carteira está vazia.</p>')+rows.map(r=>'<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+(r.ticker?' · '+esc(r.ticker):'')+(r.auto?' · '+(supported(r)?'Cotação automática':'Cotação manual'):'')+'</small></div><div><small class="walletLabel">Investido</small><b>'+cashFmt(r.invested)+'</b></div><div><small class="walletLabel">Valor atual</small><b>'+cashFmt(r.valuation)+'</b></div><div><small class="walletLabel">Resultado</small>'+result(r.invested,r.valuation)+'</div><div class="walletActions"><button data-move="'+r.id+'">Movimentar</button><button data-edit="'+r.id+'">Editar</button> <button data-remove="'+r.id+'">Excluir</button></div></article>').join('');
-  $('walletFlows').innerHTML='<span>Impacto no saldo <b>'+cashFmt(cashDelta)+'</b></span><span>Rendimentos recebidos <b>'+cashFmt(dividend)+'</b></span><span>Resultado dos resgates <b>'+cashFmt(realized)+'</b></span>';
-  const cats=new Map();for(const r of rows)cats.set(r.category,(cats.get(r.category)||0)+r.valuation);
-  $('walletAllocation').innerHTML=value&&!hide?[...cats].sort((a,b)=>b[1]-a[1]).map(([cat,v],i)=>'<div><div class="walletAllocLabel"><span>'+esc(cat)+'</span><b>'+cashFmt(v)+' · '+(v/value).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:1})+'</b></div><div class="walletTrack"><div style="width:'+100*v/value+'%;background:'+['#0951dc','#139139','#0a9aaf','#e58a19','#7764d3','#c9366c','#52617e','#a16207'][i%8]+'"></div></div></div>').join(''):(hide?'Valores ocultos.':'Cadastre uma posição com valor atual.');
-  graph();
-  const target=state.goal,progress=target?Math.min(100,value/target*100):0;
-  $('walletGoalStatus').innerHTML=target?'<div class="walletAllocLabel"><span>'+cashFmt(value)+' de '+cashFmt(target)+'</span><b>'+(hide?'••••':(value/target).toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:1}))+'</b></div><div class="walletTrack"><div style="width:'+(hide?0:progress)+'%;background:#139139"></div></div><small>'+(value>=target?'Meta atingida':'Faltam '+cashFmt(target-value))+'</small>':'Defina um objetivo de patrimônio.';
-  const recent=state.events.slice().reverse();$('walletHistoryCount').textContent=recent.length+(recent.length===1?' registro':' registros');
-  $('walletHistory').innerHTML=recent.length?recent.slice(0,Number($('walletHistoryLimit').value)).map(e=>'<div class="walletEvent"><div><b>'+esc(kinds[e.kind])+'</b><small>'+esc(e.asset)+' · '+planBR(e.date)+'</small></div><div><b>'+cashFmt(e.amount)+'</b><small>'+(e.flow?'Caixa '+cashFmt(e.flow):'Sem impacto no caixa')+'</small></div></div>').join(''):'<p class="note">Nenhuma movimentação registrada.</p>';
-  $('walletQuote').disabled=busy||!rows.some(supported);
-  if(busy)for(const el of list.querySelectorAll('button'))el.disabled=true
+  let cost=0,value=0;
+  list.innerHTML=(rows.length?'<div class="walletHead" aria-hidden="true"><span>Investimento</span><span>Investido</span><span>Valor atual</span><span>Resultado</span><span>Ações</span></div>':'')+rows.map((r,i)=>{
+   cost+=r.invested;value+=r.valuation;
+   return '<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+'</small></div><div><small class="walletLabel">Investido</small><b>'+cash(r.invested/100)+'</b></div><div><small class="walletLabel">Valor atual</small><b>'+cash(r.valuation/100)+'</b></div><div><small class="walletLabel">Resultado</small>'+result(r.invested,r.valuation)+'</div><div class="walletActions"><button aria-label="Editar '+esc(r.asset)+'" data-edit="'+i+'">Editar</button> <button aria-label="Excluir '+esc(r.asset)+'" data-remove="'+i+'">Excluir</button></div></article>'
+  }).join('');
+  summary.innerHTML='<div><span>Total investido</span><b>'+cash(cost/100)+'</b></div><div><span>Valor atual</span><b>'+cash(value/100)+'</b></div><div><span>Resultado</span>'+result(cost,value)+'</div>';
  }
- function closeForms(){
-  form.reset();form.hidden=true;editingId=null;$('walletMove').reset();$('walletMove').hidden=true;operation=null;
-  $('walletNew').setAttribute('aria-expanded','false');$('walletNew').disabled=busy||!loaded;
+ function closeForm(){
+  form.reset();form.hidden=true;editingRow=null;newId=null;
+  $('walletNew').setAttribute('aria-expanded','false');$('walletNew').disabled=busy||!loaded
  }
  function openForm(r){
-  if(busy||!loaded||!form.hidden||!$('walletMove').hidden)return;
-  editingId=r?.id||null;form.hidden=false;$('walletNew').setAttribute('aria-expanded','true');$('walletNew').disabled=true;
-  $('assetDate').max=localDay();$('assetDate').value=r?.as_of||localDay();$('walletInitialMode').hidden=!!r;
-  if(r){$('assetName').value=r.asset;$('assetClass').value=r.category;$('assetCost').value=fmtBR(r.invested/100);$('assetValue').value=fmtBR(r.valuation/100);$('assetTicker').value=r.ticker||'';$('assetQuantity').value=r.quantity??'';$('assetAuto').checked=!!r.auto}
-  notice(r?'Editar corrige a posição sem alterar o saldo. Para aportes ou retiradas, use Movimentar.':'Informe uma posição existente ou um novo aporte.');$('assetName').focus()
- }
- async function reload(automatic=true,silent=false){
-  if(busy||!ready||closed)return;
-  if(!form.hidden||!$('walletMove').hidden){notice('Conclua ou cancele a edição antes de atualizar.',true);return}
-  lock(true);if(!silent)notice('Atualizando carteira…');
-  try{
-   const {data:r,error}=await boundedQuery(table().select('version,portfolio').eq('user_id',currentUser.id));
-   if(error)throw error;if(closed)return;
-   const next=r?r.portfolio:empty();if(!validate(next))throw Error('Dados da carteira inválidos.');
-   const changed=!loaded||version!==(r?.version||null);state=next;version=r?.version||null;loaded=true;loadError=false;if(changed||!silent)draw();if(!silent||changed)notice('');
-  }catch(err){loadError=true;notice('Não foi possível atualizar a carteira. Confira a conexão; os valores anteriores podem estar desatualizados.',true)}
-  finally{lock(false);renderKpis()}
-  if(automatic&&loaded&&!loadError&&state.positions.some(supported)&&Date.now()-lastQuoteCheck>30*60*1000)refreshQuotes(false)
- }
- async function persist(next,msg,options={}){
-  if(busy||!loaded||closed||!ready)return false;
-  if(!validate(next)){notice('Confira os valores e o limite de registros da carteira.',true);return false}
-  const token=uid();lock(true);notice('Salvando…');
-  try{
-   const q=version?table().update({version:token,portfolio:next}).eq('user_id',currentUser.id).eq('version',version):table().insert({user_id:currentUser.id,version:token,portfolio:next});
-   const {data:r,error}=await boundedQuery(q.select('version,portfolio'));
-   if(closed)return false;
-   if(error||!r){
-    const refreshed=await boundedQuery(table().select('version,portfolio').eq('user_id',currentUser.id));
-    if(closed)return false;
-    if(refreshed.data?.version===token){state=next;version=token;loaded=true;loadError=false;closeForms();draw();notice(msg);return true}
-    if(!refreshed.error&&refreshed.data&&validate(refreshed.data.portfolio)){
-     state=refreshed.data.portfolio;version=refreshed.data.version;loadError=false;closeForms();draw();
-     notice('A carteira mudou em outro aparelho. Confira os dados antes de repetir a operação.',true);return false
-    }
-    throw Error('Falha na gravação')
-   }
-   state=next;version=token;loaded=true;loadError=false;if(!options.keepForm)closeForms();draw();notice(msg);return true
-  }catch{
-   loadError=true;notice('Não foi possível confirmar a alteração. Atualize a carteira antes de repetir a operação.',true);closeForms();return false
-  }finally{lock(false);renderKpis()}
- }
- function blocked(){return busy||!loaded||loadError||!form.hidden||!$('walletMove').hidden}
- $('walletNew').onclick=()=>{if(!loadError)openForm(null);else notice('Atualize a carteira primeiro.',true)};
- $('walletCancel').onclick=()=>{closeForms();notice('')};
- $('walletReload').onclick=()=>reload(false);
- form.onsubmit=e=>{
-  e.preventDefault();if(busy||!loaded||loadError)return;
-  const old=state.positions.find(r=>r.id===editingId);if(editingId&&!old){notice('Posição não encontrada.',true);return}
-  const asset=$('assetName').value.trim(),category=$('assetClass').value,as_of=$('assetDate').value,invested=amount('assetCost'),valuation=amount('assetValue'),ticker=$('assetTicker').value.trim().toUpperCase(),qty=$('assetQuantity').value.trim(),quantity=qty?Number(qty):null,auto=$('assetAuto').checked;
-  const r={id:old?.id||uid(),asset,category,invested,valuation,as_of,ticker,quantity,auto};
-  if(auto&&!supported(r)){notice('Para cotação automática sem token, use PETR4, VALE3, MGLU3 ou ITUB4, categoria compatível e quantidade positiva.',true);return}
-  const next=clone(state);initialSnapshot(next);next.positions=next.positions.filter(x=>x.id!==r.id).concat(r);
-  if(next.positions.some(x=>x.id!==r.id&&norm(x.asset)===norm(asset)&&x.category===category)&&!confirm('Já existe uma posição com este nome. Salvar outra?'))return;
-  const isAporte=!old&&$('assetInitialMode').value==='aporte';
-  if(isAporte&&!confirm('Registrar aporte de '+cashFmt(invested)+' e descontar este valor do saldo disponível?'))return;
-  event(next,old?'edit':isAporte?'aporte':'initial',r,as_of,isAporte?invested:valuation,isAporte?-invested:0);snapshot(next);persist(next,'Investimento salvo.')
- };
- function updateMoveFields(){
-  const k=$('moveKind').value,r=state.positions.find(x=>x.id===operation);if(!r)return;
-  $('moveCostLabel').hidden=k!=='resgate'||$('moveFull').checked;
-  $('moveFullLabel').hidden=k!=='resgate';$('moveValueLabel').hidden=k==='rendimento'||k==='resgate'&&$('moveFull').checked;
-  $('moveAmountLabel').firstChild.textContent=k==='aporte'?'Valor do aporte (R$)':k==='resgate'?'Valor recebido (R$)':'Rendimento recebido (R$)';
-  $('moveCost').required=!$('moveCostLabel').hidden;$('moveValue').required=!$('moveValueLabel').hidden;
-  const v=amount('moveAmount');if(!$('moveValueLabel').hidden&&safe(v))$('moveValue').value=fmtBR((k==='aporte'?r.valuation+v:Math.max(0,r.valuation-v))/100);
-  if(k==='resgate'&&!$('moveFull').checked&&safe(v)&&r.valuation>0&&v>0)$('moveCost').value=fmtBR(Math.min(r.invested-1,Math.round(r.invested*v/r.valuation))/100)
- }
- function openMove(r){
-  operation=r.id;$('walletMove').hidden=false;$('moveTitle').textContent=r.asset;$('moveDate').max=localDay();$('moveDate').value=localDay();$('walletNew').disabled=true;updateMoveFields();$('moveAmount').focus();notice('Confira se esta movimentação já foi registrada no saldo.')
- }
- list.onclick=e=>{
-  const btn=e.target.closest('button');if(!btn||blocked())return;
-  const r=state.positions.find(x=>x.id===(btn.dataset.edit||btn.dataset.move||btn.dataset.remove));if(!r)return;
-  if(btn.dataset.edit)return openForm(r);
-  if(btn.dataset.move)return openMove(r);
-  if(!confirm('Remover “'+r.asset+'” sem alterar o saldo? Para retirar dinheiro, use Resgate. O histórico será mantido.'))return;
-  const next=clone(state);initialSnapshot(next);next.positions=next.positions.filter(x=>x.id!==r.id);event(next,'remove',r,localDay());snapshot(next);persist(next,'Investimento excluído.')
- };
- $('moveKind').onchange=$('moveFull').onchange=$('moveAmount').oninput=updateMoveFields;
- $('moveCancel').onclick=()=>{closeForms();notice('')};
- $('walletMove').onsubmit=e=>{
-  e.preventDefault();if(busy||!loaded||loadError)return;
-  const r=state.positions.find(x=>x.id===operation),k=$('moveKind').value,v=amount('moveAmount'),date=$('moveDate').value,full=$('moveFull').checked&&k==='resgate',integrate=$('moveCash').checked;
-  if(!r||!['aporte','resgate','rendimento'].includes(k)||!safe(v)||!v||!dateOK(date)){notice('Informe valor positivo e data válida.',true);return}
-  const next=clone(state);initialSnapshot(next);let gain=0,delta=0;
-  if(k==='rendimento'){gain=v;delta=integrate?v:0}
-  else{
-   const cost=k==='aporte'?v:full?r.invested:amount('moveCost'),newValue=full?0:amount('moveValue'),newCost=k==='aporte'?r.invested+cost:r.invested-cost;
-   if(!safe(cost)||!cost||!safe(newValue)||!safe(newCost)||!full&&newCost<=0){notice('Confira o custo retirado e os valores restantes. Para encerrar, selecione resgate total.',true);return}
-   next.positions=next.positions.filter(x=>x.id!==r.id);if(!full)next.positions.push({...r,invested:newCost,valuation:newValue,as_of:date,quantity:null,auto:false});
-   gain=k==='resgate'?v-cost:0;delta=integrate?(k==='aporte'?-v:v):0
+  if(busy||!form.hidden)return;
+  editingRow=r;newId=r?.id||uid();form.hidden=false;
+  $('walletNew').setAttribute('aria-expanded','true');$('walletNew').disabled=true;
+  $('assetDate').max=localDay();$('assetDate').value=r?.as_of||localDay();
+  if(r){
+   $('assetName').value=r.asset;$('assetClass').value=r.category;
+   $('assetCost').value=fmtBR(r.invested/100);$('assetValue').value=fmtBR(r.valuation/100)
   }
-  if(!confirm(kinds[k]+' de '+cashFmt(v)+(delta?' · impacto no saldo '+cashFmt(delta):' · sem impacto no saldo')+'. Confirmar?'))return;
-  event(next,k,r,date,v,delta,gain);snapshot(next);persist(next,'Movimentação registrada.')
- };
- $('walletGoalForm').onsubmit=e=>{e.preventDefault();if(blocked())return;const goal=$('walletGoal').value.trim()?amount('walletGoal'):0;if(!safe(goal)){notice('Meta inválida.',true);return}const next=clone(state);next.goal=goal;event(next,'goal',null,localDay());snapshot(next);persist(next,'Meta atualizada.');$('walletGoal').value=''};
- $('walletHistoryLimit').onchange=draw;
- $('walletBackup').onclick=()=>{
-  if(blocked())return;const blob=new Blob([JSON.stringify({format:'of-wallet-2',owner:currentUser.id,savedAt:new Date().toISOString(),portfolio:state})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='investimentos-'+localDay()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
- };
- $('walletImportBtn').onclick=()=>{if(!blocked())$('walletBackupFile').click()};
- $('walletBackupFile').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file||blocked())return;
-  try{if(file.size>8000000)throw Error();const obj=JSON.parse(await file.text());if(obj.format!=='of-wallet-2'||obj.owner!==currentUser.id||!validate(obj.portfolio))throw Error();
-   if(!confirm('Substituir a carteira, histórico, meta e movimentações de caixa pelo backup desta conta? Isso também poderá alterar o saldo disponível. Baixe antes o backup atual.'))return;
-   await persist(obj.portfolio,'Backup de investimentos restaurado.')
-  }catch{notice('Backup de investimentos inválido ou de outra conta.',true)}
- };
- async function refreshQuotes(manual=true){
-  if(blocked())return;
-  const targets=state.positions.filter(supported);if(!targets.length){if(manual)notice('Ative a cotação automática de uma posição compatível.');return}
-  lastQuoteCheck=Date.now();
-  // Only ticker symbols are sent to the public quote service; no holdings or account details.
-  const currentVersion=version,next=clone(state);initialSnapshot(next);let updated=0,failed=0;lock(true);notice('Consultando cotações…');
-  try{
-   const cache=new Map();
-   for(const r of next.positions.filter(supported)){
-    try{
-     if(!cache.has(r.ticker)){
-      const controller=new AbortController();let timer;
-      try{
-       let q;
-       if(supabaseClient.functions?.invoke){
-        let timeout;
-        try{const result=await Promise.race([supabaseClient.functions.invoke('finance-quotes',{body:{ticker:r.ticker}}),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),12000)})]);if(!result.error)q=result.data}catch{}finally{clearTimeout(timeout)}
-       }
-       if(!q){timer=setTimeout(()=>controller.abort(),9000);const resp=await fetch('https://brapi.dev/api/quote/'+r.ticker,{signal:controller.signal,referrerPolicy:'no-referrer'});if(!resp.ok)throw Error();q=(await resp.json()).results?.[0]}if(q?.symbol!==r.ticker||!Number.isFinite(q.regularMarketPrice)||q.regularMarketPrice<=0||q.currency&&q.currency!=='BRL'||!Number.isFinite(Date.parse(q.regularMarketTime)))throw Error();
-       const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(q.regularMarketTime));const part=t=>date.find(x=>x.type===t).value;
-       cache.set(r.ticker,{price:q.regularMarketPrice,date:part('year')+'-'+part('month')+'-'+part('day')})
-      }finally{clearTimeout(timer)}
-     }
-     const q=cache.get(r.ticker),val=Math.round(q.price*r.quantity*100);
-     if(!safe(val)||!dateOK(q.date)||q.date<r.as_of)throw Error();
-     if(val!==r.valuation||q.date!==r.as_of){r.valuation=val;r.as_of=q.date;event(next,'quote',r,q.date,val);updated++}
-    }catch{failed++}
-   }
-  }finally{lock(false)}
-  if(closed||currentVersion!==version)return;
-  if(updated){initialSnapshot(next);snapshot(next);await persist(next,failed?'Cotações atualizadas parcialmente; as demais foram preservadas.':'Cotações atualizadas.')}
-  else notice(failed?'Cotação indisponível ou anterior à posição; valores preservados.':'Cotações já atualizadas.',!!failed)
+  notice('Informe o custo da posição atual e o valor dela na data indicada.');
+  $('assetName').focus()
  }
- $('walletQuote').onclick=()=>refreshQuotes();
- setInterval(()=>{if(ready&&!closed&&!document.hidden&&form.hidden&&$('walletMove').hidden&&!busy&&!document.activeElement?.closest('#wallet input,#wallet select'))reload(true,true)},60000);
- window.addEventListener('online',()=>{if(form.hidden&&$('walletMove').hidden)reload()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&form.hidden&&$('walletMove').hidden)reload()});
- return {draw,reload,restoreView,balanceInfo,refreshQuotes}
+ async function reload(){
+  if(busy||!ready||closed)return;
+  if(!form.hidden){notice('Conclua ou cancele a edição antes de atualizar.',true);return}
+  lock(true);notice('Atualizando carteira…');
+  try{
+   const all=[];
+   for(;;){
+    const {data:page,error,count}=await table().select('*',{count:'exact'}).eq('user_id',currentUser.id).order('as_of',{ascending:false}).order('id').range(all.length,all.length+499);
+    if(error||count==null||(!page.length&&all.length<count))throw Error();
+    all.push(...page);if(all.length>=count)break
+   }
+   if(closed)return;
+   if(new Set(all.map(r=>r.id)).size!==all.length)throw Error();
+   rows=all;loaded=true;draw();notice(rows.length?'':'Adicione seu primeiro investimento para acompanhar a carteira.')
+  }catch{notice('Não foi possível atualizar a carteira. Confira a conexão e tente novamente.',true)}
+  finally{lock(false)}
+ }
+ async function write(old,fields){
+  if(busy||!ready||closed)return;
+  lock(true);notice('Salvando…');
+  try{
+   const version=uid();
+   const op=old?(fields?table().update({...fields,version}):table().delete()).eq('user_id',currentUser.id).eq('id',old.id).eq('version',old.version)
+    :table().insert({...fields,version,id:newId,user_id:currentUser.id});
+   const {data:item,error}=await op.select().maybeSingle();
+   if(closed)return;
+   if(error)throw error;
+   if(!item){closeForm();loaded=false;notice('A posição mudou em outro aparelho. Atualize a carteira antes de continuar.',true);return}
+   rows=rows.filter(r=>r.id!==item.id);
+   if(fields)rows.unshift(item);
+   rows.sort((a,b)=>b.as_of.localeCompare(a.as_of));
+   closeForm();draw();notice(fields?'Investimento salvo.':'Investimento excluído.')
+  }catch{notice('Não foi possível confirmar a alteração. Confira a conexão e atualize a carteira antes de repetir.',true)}
+  finally{lock(false)}
+ }
+ $('walletNew').onclick=()=>openForm(null);
+ $('walletCancel').onclick=()=>{closeForm();notice('')};
+ $('walletReload').onclick=reload;
+ list.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn||busy||!loaded)return;
+  if(!form.hidden){notice('Conclua ou cancele a edição atual.',true);return}
+  if(btn.hasAttribute('data-edit'))return openForm(rows[btn.dataset.edit]);
+  const r=rows[btn.dataset.remove];
+  if(r&&confirm('Excluir “'+r.asset+'” da carteira? Esta ação é permanente.'))write(r,null)
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const asset=$('assetName').value.trim(),category=$('assetClass').value,as_of=$('assetDate').value;
+  const invested=toCents(parseBR($('assetCost').value)),valuation=toCents(parseBR($('assetValue').value));
+  if(!asset||!(invested>0&&valuation>=0)||Math.max(invested,valuation)>99999999999){
+   notice('Preencha o nome, o total investido positivo e o valor atual a partir de zero. Limite de R$ 999.999.999,99 por valor.',true);return
+  }
+  if(rows.some(r=>r.id!==newId&&norm(r.asset)===norm(asset)&&r.category===category)&&!confirm('Já existe uma posição com esse nome e categoria. Salvar outra?'))return;
+  write(editingRow,{asset,category,as_of,invested,valuation})
+ };
+ window.addEventListener('online',()=>{if(form.hidden)reload()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&form.hidden)reload()});
+ return {draw,reload,restoreView}
 })();
 
 render();
