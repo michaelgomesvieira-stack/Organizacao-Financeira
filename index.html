@@ -885,40 +885,6 @@ body:has(#usersDlg[open]){overflow:hidden}
   .balanceParts{font-size:13px}
 }
 </style>
-<style>
-#wallet .walletHead,#walletList article{grid-template-columns:1.35fr .95fr .95fr 1.1fr 240px}
-#wallet .walletActions{grid-template-columns:repeat(3,auto)}
-#wallet .walletActions button{min-width:62px}
-#wallet .walletActions [data-aporte]{background:var(--ac);color:white;border-color:transparent}
-#aporteForm:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1.35fr;align-items:end;gap:12px;padding:16px;margin-bottom:14px;border:1px solid var(--bd);border-radius:12px;background:#f7f9fd}
-#aporteForm h3,#aportePreview,#aporteForm .aporteButtons{grid-column:1/-1;margin:0}
-#aporteForm h3{font-size:16px;color:var(--tx)}
-#aporteForm label{min-width:0;font-weight:600}
-#aporteForm input,#aporteForm select{box-sizing:border-box;display:block;width:100%;min-width:0;background:white;border:1px solid var(--bd);padding:8px;border-radius:9px;color:var(--tx);font:inherit;font-size:16px;height:44px;margin-top:5px}
-#aporteForm .aporteButtons{display:flex;flex-wrap:wrap;gap:8px}
-#aporteForm #aporteSave{background:var(--ac);color:#fff}
-#wallet .aporteHistory{margin-top:8px;padding-top:6px;border-top:0;font-size:13px}
-#wallet .aporteHistory summary{color:var(--ac)}
-#wallet .aporteEvent{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--bd);padding:5px 0;text-align:left}
-#wallet .aporteHistory button{min-height:32px;margin-top:4px;padding:4px 8px;font-size:12px;color:#b32332}
-.priv #aporteAmount:not(:focus){filter:blur(7px)}
-@media(max-width:1100px){
- #wallet .walletHead{display:none}
- #walletList:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
- #walletList article{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;text-align:left;border:1px solid var(--bd);border-radius:13px;padding:14px;gap:11px}
- #walletList .walletLabel{display:block}
- #walletList article>div:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right}
- #walletList article>div.walletActions:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;align-self:end;gap:6px}
- #walletList article>div:first-child{border-bottom:1px solid var(--bd);padding-bottom:10px}
- #walletList .walletResult{flex-direction:row;align-items:center}
- #wallet .walletActions button{min-width:0;padding:7px 6px;min-height:44px}
-}
-@media(max-width:680px){
- #walletList:not(:empty),#aporteForm:not([hidden]){grid-template-columns:minmax(0,1fr)}
- #aporteForm:not([hidden]){padding:12px;gap:10px}
- #aporteForm .aporteButtons button{flex:1;min-height:44px}
-}
-</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -942,7 +908,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div class="kpi bal">
       <button class="eye" id="eye" type="button" aria-pressed="false" title="Ocultar saldo"><svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M1 1l22 22"/></svg><span id="eyeT">Ocultar saldo</span></button>
       <small title="Saldo dos lançamentos mais o valor atual dos investimentos">Saldo atual</small><b id="kBal"></b>
-      <div class="balanceParts"><div><span title="Saldo dos lançamentos descontado dos aportes feitos com esse saldo">Saldo disponível</span><strong id="kCash"></strong></div><div><span>Investimentos</span><strong id="kInv"></strong></div></div>
+      <div class="balanceParts"><div><span title="Saldo inicial mais entradas pagas, menos saídas pagas">Saldo dos lançamentos</span><strong id="kCash"></strong></div><div><span>Investimentos</span><strong id="kInv"></strong></div></div>
       <div class="forecast" title="Saldo atual incluindo investimentos, mais pendências a receber, menos pendências a pagar">Saldo projetado <strong id="projection"></strong></div>
     </div>
     <div class="metric mIn"><span class="badgeIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg></span><div><span>Entradas</span><strong id="kIn"></strong><small id="cIn"></small></div></div>
@@ -1012,17 +978,9 @@ body:has(#usersDlg[open]){overflow:hidden}
       <label>Data da posição<input id="assetDate" type="date" min="1900-01-01" required></label>
       <div><button type="submit">Salvar investimento</button> <button type="button" id="walletCancel">Cancelar</button></div>
     </form>
-    <form id="aporteForm" hidden autocomplete="off">
-      <h3 id="aporteTitle">Novo aporte</h3>
-      <label>Valor do aporte (R$)<input id="aporteAmount" required inputmode="decimal" placeholder="0,00"></label>
-      <label>Data do aporte<input id="aporteDate" type="date" min="1900-01-01" required></label>
-      <label>Origem do dinheiro<select id="aporteSource"><option value="saldo">Saldo disponível do aplicativo</option><option value="externo">Externo ou saída já registrada</option></select></label>
-      <p class="note" id="aportePreview" role="status"></p>
-      <div class="aporteButtons"><button type="submit" id="aporteSave">Registrar aporte</button><button type="button" id="aporteCancel">Cancelar</button></div>
-    </form>
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
-    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. O valor atual dos investimentos compõe o Saldo atual e o Saldo projetado. Um aporte feito com o saldo disponível reduz esse saldo sem virar despesa; use a origem externa quando o dinheiro ainda não estiver no saldo ou a saída já estiver registrada. A edição manual da posição não cancela aportes. A carteira e os aportes permanecem fora dos filtros e do backup de lançamentos.</p></details>
+    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. O valor atual dos investimentos já compõe o Saldo atual e o Saldo projetado. Para evitar duplicidade, registre no saldo dos lançamentos apenas o dinheiro fora da carteira. Os investimentos permanecem fora dos filtros e do backup de lançamentos.</p></details>
     </div>
   </section>
   <div class="panel entries">
@@ -1291,23 +1249,20 @@ function renderPeriod(){
   $('showFilters').classList.toggle('selected',!!(F.t.size||F.s.size||F.m.size>1||F.y.size>1));
 }
 const cash=value=>hide?'R$ •••••':brl(value);
-function paidBalanceCents(){
-  return data.reduce((b,r)=>r.s==='PAGO'?b+(r.t==='ENTRADA'?1:-1)*Math.round((Number(r.v)||0)*100):b,Math.round(ini*100));
-}
 function renderKpis(){
   const totals={In:0,Out:0,Pay:0,Get:0},counts={In:0,Out:0,Pay:0,Get:0};
-  let balance=paidBalanceCents(),pending=0;
+  let balance=Math.round(ini*100),pending=0;
   for(const r of data){
     const incoming=r.t==='ENTRADA',paid=r.s==='PAGO',v=Math.round((Number(r.v)||0)*100);
-    if(r.s==='PENDENTE')pending+=incoming?v:-v;
+    if(paid)balance+=incoming?v:-v;
+    else if(r.s==='PENDENTE')pending+=incoming?v:-v;
     if(!periodMatch(r))continue;
     const key=paid?(incoming?'In':'Out'):(incoming?'Get':'Pay');
     totals[key]+=v;counts[key]++;
   }
-  const invested=wallet.currentValue(),applied=wallet.cashApplied();
-  balance=applied!==null&&Number.isSafeInteger(balance-applied)?balance-applied:null;
-  const consolidated=balance!==null&&invested!==null&&Number.isSafeInteger(balance+invested)?balance+invested:null;
-  $('kCash').textContent=balance===null?'—':cash(balance/100);
+  const invested=wallet.currentValue();
+  const consolidated=invested!==null&&Number.isSafeInteger(balance+invested)?balance+invested:null;
+  $('kCash').textContent=cash(balance/100);
   $('kInv').textContent=invested===null?'—':cash(invested/100);
   $('kBal').textContent=consolidated===null?'—':cash(consolidated/100);
   $('projection').textContent=consolidated===null||!Number.isSafeInteger(consolidated+pending)?'—':cash((consolidated+pending)/100);
@@ -2296,7 +2251,7 @@ recovery.onclick=async e=>{
 };
 
 const wallet=(()=>{
- let rows=[],editingRow=null,busy=false,loaded=false,newId=null,loadError=false,aporteRow=null;
+ let rows=[],editingRow=null,busy=false,loaded=false,newId=null,loadError=false;
  const toggle=$('walletToggle');
  const viewKey=()=> 'of-wallet-collapsed:'+currentUser.id;
  function setCollapsed(collapsed){
@@ -2315,19 +2270,18 @@ const wallet=(()=>{
   setCollapsed(collapsed);
   try{localStorage.setItem(viewKey(),collapsed?'1':'0')}catch{}
  };
- const form=$('walletForm'),list=$('walletList'),summary=$('walletSummary'),aporteForm=$('aporteForm');
- const isEditing=()=>!form.hidden||!aporteForm.hidden;
+ const form=$('walletForm'),list=$('walletList'),summary=$('walletSummary');
  const table=()=>supabaseClient.from('finance_investments');
  const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?n:n&3|8).toString(16)});
  let messageTimer;
  function notice(msg,error=false){
   clearTimeout(messageTimer);
-  if(!error&&/^(Investimento (salvo|excluído)|Aporte (registrado|desfeito))/.test(msg))messageTimer=setTimeout(()=>notice(''),3500);
+  if(!error&&/^Investimento (salvo|excluído)/.test(msg))messageTimer=setTimeout(()=>notice(''),3500);
   $('walletStatus').textContent=msg;$('walletStatus').classList.toggle('error',error)}
  function lock(flag){
   busy=flag;
   for(const el of $('wallet').querySelectorAll('button,select,input'))if(el!==toggle)el.disabled=flag;
-  $('walletNew').disabled=flag||!loaded||isEditing()
+  $('walletNew').disabled=flag||!loaded||!form.hidden
  }
  function result(cost,value){
   const diff=value-cost;
@@ -2339,66 +2293,21 @@ const wallet=(()=>{
   const total=rows.reduce((a,r)=>a+Number(r.valuation),0);
   return Number.isSafeInteger(total)&&total>=0?total:null
  }
- function contributions(r){return Array.isArray(r.aportes)?r.aportes:[]}
- function cashApplied(){
-  if(!loaded||loadError)return null;
-  let total=0;
-  for(const r of rows){
-   if(r.aportes!=null&&!Array.isArray(r.aportes))return null;
-   for(const a of contributions(r)){
-    if(!a||!Number.isSafeInteger(a.amount)||a.amount<=0||!['saldo','externo'].includes(a.source))return null;
-    if(a.source==='saldo')total+=a.amount;
-   }
-  }
-  return Number.isSafeInteger(total)&&total>=0?total:null
- }
- function available(){
-  const applied=cashApplied(),balance=paidBalanceCents();
-  return applied!==null&&Number.isSafeInteger(balance-applied)?balance-applied:null
- }
- function aporteHistory(r,i){
-  const items=contributions(r);if(!items.length)return '';
-  return '<details class="aporteHistory"><summary>Aportes ('+items.length+')</summary>'+
-    items.slice().reverse().map(a=>'<div class="aporteEvent"><span>'+esc(planBR(a.date))+' · '+(a.source==='saldo'?'Saldo':'Externo / já lançado')+'</span><strong>'+cash(a.amount/100)+'</strong></div>').join('')+
-    '<button type="button" data-undo="'+i+'" title="Corrigir o último aporte registrado">Desfazer último aporte</button></details>';
- }
  function draw(){
   if(!loaded)return;
   let cost=0,value=0;
   list.innerHTML=(rows.length?'<div class="walletHead" aria-hidden="true"><span>Investimento</span><span>Investido</span><span>Valor atual</span><span>Resultado</span><span>Ações</span></div>':'')+rows.map((r,i)=>{
-   cost+=Number(r.invested);value+=Number(r.valuation);
-   return '<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+'</small>'+aporteHistory(r,i)+'</div><div><small class="walletLabel">Investido</small><b>'+cash(r.invested/100)+'</b></div><div><small class="walletLabel">Valor atual</small><b>'+cash(r.valuation/100)+'</b></div><div><small class="walletLabel">Resultado</small>'+result(r.invested,r.valuation)+'</div><div class="walletActions"><button type="button" aria-label="Aportar em '+esc(r.asset)+'" data-aporte="'+i+'">Aportar</button><button aria-label="Editar '+esc(r.asset)+'" data-edit="'+i+'">Editar</button> <button aria-label="Excluir '+esc(r.asset)+'" data-remove="'+i+'">Excluir</button></div></article>'
+   cost+=r.invested;value+=r.valuation;
+   return '<article><div><b>'+esc(r.asset)+'</b><small>'+esc(r.category)+' · '+planBR(r.as_of)+'</small></div><div><small class="walletLabel">Investido</small><b>'+cash(r.invested/100)+'</b></div><div><small class="walletLabel">Valor atual</small><b>'+cash(r.valuation/100)+'</b></div><div><small class="walletLabel">Resultado</small>'+result(r.invested,r.valuation)+'</div><div class="walletActions"><button aria-label="Editar '+esc(r.asset)+'" data-edit="'+i+'">Editar</button> <button aria-label="Excluir '+esc(r.asset)+'" data-remove="'+i+'">Excluir</button></div></article>'
   }).join('');
   summary.innerHTML='<div><span>Total investido</span><b>'+cash(cost/100)+'</b></div><div><span>Valor atual</span><b>'+cash(value/100)+'</b></div><div><span>Resultado</span>'+result(cost,value)+'</div>';
-  if(aporteRow)updateAportePreview();
  }
  function closeForm(){
   form.reset();form.hidden=true;editingRow=null;newId=null;
-  $('walletNew').setAttribute('aria-expanded','false');$('walletNew').disabled=busy||!loaded||isEditing()
- }
- function closeAporte(){
-  aporteForm.reset();aporteForm.hidden=true;aporteRow=null;$('aportePreview').textContent='';
-  $('walletNew').disabled=busy||!loaded||isEditing()
- }
- function updateAportePreview(){
-  if(!aporteRow)return;
-  const amount=toCents(parseBR($('aporteAmount').value)),internal=$('aporteSource').value==='saldo';
-  let message=internal?'O aporte será descontado do saldo disponível. Seu patrimônio total permanecerá igual.':'O saldo disponível permanecerá igual. O valor do aporte aumentará o patrimônio total.';
-  if(Number.isSafeInteger(amount)&&amount>0){
-   const cost=Number(aporteRow.invested)+amount,value=Number(aporteRow.valuation)+amount;
-   message='Após o aporte: investido '+cash(cost/100)+' · valor atual '+cash(value/100)+'. '+message;
-   const avail=available();if(internal&&avail!==null&&amount>avail)message+=' O saldo disponível ficará negativo.';
-  }
-  $('aportePreview').textContent=message
- }
- function openAporte(r){
-  if(busy||!loaded||loadError||isEditing()||!r)return;
-  aporteRow=r;aporteForm.hidden=false;$('aporteTitle').textContent='Novo aporte · '+r.asset;
-  $('aporteDate').max=localDay();$('aporteDate').value=localDay();$('walletNew').disabled=true;
-  updateAportePreview();notice('');$('aporteAmount').focus()
+  $('walletNew').setAttribute('aria-expanded','false');$('walletNew').disabled=busy||!loaded
  }
  function openForm(r){
-  if(busy||isEditing()||loadError)return;
+  if(busy||!form.hidden)return;
   editingRow=r;newId=r?.id||uid();form.hidden=false;
   $('walletNew').setAttribute('aria-expanded','true');$('walletNew').disabled=true;
   $('assetDate').max=localDay();$('assetDate').value=r?.as_of||localDay();
@@ -2411,7 +2320,7 @@ const wallet=(()=>{
  }
  async function reload(){
   if(busy||!ready||closed)return;
-  if(isEditing()){notice('Conclua ou cancele a edição antes de atualizar.',true);return}
+  if(!form.hidden){notice('Conclua ou cancele a edição antes de atualizar.',true);return}
   lock(true);notice('Atualizando carteira…');
   try{
    const all=[];
@@ -2426,8 +2335,8 @@ const wallet=(()=>{
   }catch{loadError=true;notice('Não foi possível atualizar a carteira. Confira a conexão e tente novamente.',true)}
   finally{lock(false);if(!closed)renderKpis()}
  }
- async function write(old,fields,message){
-  if(busy||!ready||closed||loadError)return;
+ async function write(old,fields){
+  if(busy||!ready||closed)return;
   lock(true);notice('Salvando…');
   try{
    const version=uid();
@@ -2436,34 +2345,23 @@ const wallet=(()=>{
    const {data:item,error}=await op.select().maybeSingle();
    if(closed)return;
    if(error)throw error;
-   if(!item){closeForm();closeAporte();loaded=false;notice('A posição mudou em outro aparelho. Atualize a carteira antes de continuar.',true);return}
+   if(!item){closeForm();loaded=false;notice('A posição mudou em outro aparelho. Atualize a carteira antes de continuar.',true);return}
    rows=rows.filter(r=>r.id!==item.id);
    if(fields)rows.unshift(item);
    rows.sort((a,b)=>b.as_of.localeCompare(a.as_of));
-   loadError=false;closeForm();closeAporte();draw();notice(message||(fields?'Investimento salvo.':'Investimento excluído.'))
-  }catch{loadError=true;closeForm();closeAporte();notice('Não foi possível confirmar a alteração. Confira a conexão e atualize a carteira antes de repetir.',true)}
+   loadError=false;closeForm();draw();notice(fields?'Investimento salvo.':'Investimento excluído.')
+  }catch{loadError=true;notice('Não foi possível confirmar a alteração. Confira a conexão e atualize a carteira antes de repetir.',true)}
   finally{lock(false);if(!closed)renderKpis()}
  }
  $('walletNew').onclick=()=>openForm(null);
  $('walletCancel').onclick=()=>{closeForm();notice('')};
- $('aporteCancel').onclick=()=>{closeAporte();notice('')};
  $('walletReload').onclick=reload;
  list.onclick=e=>{
   const btn=e.target.closest('button');if(!btn||busy||!loaded)return;
-  if(loadError){notice('Atualize a carteira antes de continuar.',true);return}
-  if(isEditing()){notice('Conclua ou cancele a edição atual.',true);return}
-  if(btn.hasAttribute('data-aporte'))return openAporte(rows[btn.dataset.aporte]);
+  if(!form.hidden){notice('Conclua ou cancele a edição atual.',true);return}
   if(btn.hasAttribute('data-edit'))return openForm(rows[btn.dataset.edit]);
-  if(btn.hasAttribute('data-undo')){
-   const r=rows[btn.dataset.undo],items=r&&contributions(r),a=items&&items[items.length-1];if(!a)return;
-   const cost=Number(r.invested)-a.amount,value=Number(r.valuation)-a.amount;
-   if(cost<=0||value<0){notice('A posição atual é menor que o aporte. Confira os valores em Editar antes de desfazer.',true);return}
-   if(confirm('Desfazer o último aporte de '+cash(a.amount/100)+' em “'+r.asset+'”? Os valores da posição serão reduzidos'+(a.source==='saldo'?' e a transferência para a carteira será cancelada':'')+'. Use esta ação apenas para corrigir um registro.'))
-    write(r,{invested:cost,valuation:value,aportes:items.slice(0,-1)},'Aporte desfeito.');
-   return
-  }
   const r=rows[btn.dataset.remove];
-  if(r&&confirm('Excluir “'+r.asset+'” da carteira? Esta ação é permanente.'+(contributions(r).length?' Os aportes vinculados também serão excluídos; os feitos com o saldo serão revertidos.':'') ))write(r,null)
+  if(r&&confirm('Excluir “'+r.asset+'” da carteira? Esta ação é permanente.'))write(r,null)
  };
  form.onsubmit=e=>{
   e.preventDefault();
@@ -2475,26 +2373,9 @@ const wallet=(()=>{
   if(rows.some(r=>r.id!==newId&&norm(r.asset)===norm(asset)&&r.category===category)&&!confirm('Já existe uma posição com esse nome e categoria. Salvar outra?'))return;
   write(editingRow,{asset,category,as_of,invested,valuation})
  };
- $('aporteAmount').oninput=$('aporteSource').onchange=updateAportePreview;
- aporteForm.onsubmit=e=>{
-  e.preventDefault();if(busy||!loaded||loadError||!aporteRow||aporteForm.hidden)return;
-  const r=rows.find(x=>x.id===aporteRow.id&&x.version===aporteRow.version);
-  if(!r){closeAporte();notice('A posição mudou. Atualize a carteira.',true);return}
-  const amount=toCents(parseBR($('aporteAmount').value)),date=$('aporteDate').value,source=$('aporteSource').value;
-  if(!Number.isSafeInteger(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'1900-01-01'||date>localDay()||!['saldo','externo'].includes(source)){notice('Confira o valor positivo, a data e a origem do aporte.',true);return}
-  const cost=Number(r.invested)+amount,value=Number(r.valuation)+amount,items=contributions(r);
-  if(!Number.isSafeInteger(cost)||!Number.isSafeInteger(value)||Math.max(cost,value)>99999999999||items.length>=1000){notice('O aporte excede o limite de valor ou de registros deste investimento.',true);return}
-  if(source==='saldo'){
-   const avail=available();
-   if(avail===null){notice('Atualize a carteira antes de usar o saldo disponível.',true);return}
-   if(amount>avail&&!confirm('Este aporte deixará o saldo disponível negativo. Continuar?'))return
-  }
-  const history=items.concat({id:uid(),amount,date,source});
-  write(r,{invested:cost,valuation:value,as_of:r.as_of>date?r.as_of:date,aportes:history},'Aporte registrado.')
- };
- window.addEventListener('online',()=>{if(!isEditing())reload()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isEditing())reload()});
- return {draw,reload,restoreView,currentValue,cashApplied}
+ window.addEventListener('online',()=>{if(form.hidden)reload()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&form.hidden)reload()});
+ return {draw,reload,restoreView,currentValue}
 })();
 
 render();
