@@ -877,6 +877,14 @@ body:has(#usersDlg[open]){overflow:hidden}
   .wrap .topbtns #alertOpen{min-width:25px;padding:0 2px}
 }
 </style>
+<style>
+.balanceParts{display:grid;gap:3px;margin-top:6px;font-size:clamp(11px,.85vw,14px);line-height:1.3;color:#fff}
+.balanceParts>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px}
+.balanceParts strong{font-weight:650;overflow-wrap:anywhere}
+@media(max-width:700px) and (pointer:coarse), (max-width:700px) and (pointer:none){
+  .balanceParts{font-size:13px}
+}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -899,8 +907,9 @@ body:has(#usersDlg[open]){overflow:hidden}
   <div class="kpis" aria-label="Resumo financeiro">
     <div class="kpi bal">
       <button class="eye" id="eye" type="button" aria-pressed="false" title="Ocultar saldo"><svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M1 1l22 22"/></svg><span id="eyeT">Ocultar saldo</span></button>
-      <small title="Saldo inicial mais todas as entradas pagas, menos todas as saídas pagas">Saldo atual</small><b id="kBal"></b>
-      <div class="forecast" title="Saldo atual mais todas as pendências a receber, menos todas as pendências a pagar">Saldo projetado <strong id="projection"></strong></div>
+      <small title="Saldo dos lançamentos mais o valor atual dos investimentos">Saldo atual</small><b id="kBal"></b>
+      <div class="balanceParts"><div><span title="Saldo inicial mais entradas pagas, menos saídas pagas">Saldo dos lançamentos</span><strong id="kCash"></strong></div><div><span>Investimentos</span><strong id="kInv"></strong></div></div>
+      <div class="forecast" title="Saldo atual incluindo investimentos, mais pendências a receber, menos pendências a pagar">Saldo projetado <strong id="projection"></strong></div>
     </div>
     <div class="metric mIn"><span class="badgeIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg></span><div><span>Entradas</span><strong id="kIn"></strong><small id="cIn"></small></div></div>
     <div class="metric mOut"><span class="badgeIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19L19 5M6 5h13v13"/></svg></span><div><span>Saídas</span><strong id="kOut"></strong><small id="cOut"></small></div></div>
@@ -971,7 +980,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     </form>
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
-    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos ficam separados do saldo, dos filtros e do backup de lançamentos.</p></details>
+    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. O valor atual dos investimentos já compõe o Saldo atual e o Saldo projetado. Para evitar duplicidade, registre no saldo dos lançamentos apenas o dinheiro fora da carteira. Os investimentos permanecem fora dos filtros e do backup de lançamentos.</p></details>
     </div>
   </section>
   <div class="panel entries">
@@ -1251,8 +1260,13 @@ function renderKpis(){
     const key=paid?(incoming?'In':'Out'):(incoming?'Get':'Pay');
     totals[key]+=v;counts[key]++;
   }
-  $('kBal').textContent=cash(balance/100);
-  $('projection').textContent=cash((balance+pending)/100);
+  const invested=wallet.currentValue();
+  const consolidated=invested!==null&&Number.isSafeInteger(balance+invested)?balance+invested:null;
+  $('kCash').textContent=cash(balance/100);
+  $('kInv').textContent=invested===null?'—':cash(invested/100);
+  $('kBal').textContent=consolidated===null?'—':cash(consolidated/100);
+  $('projection').textContent=consolidated===null||!Number.isSafeInteger(consolidated+pending)?'—':cash((consolidated+pending)/100);
+  $('kInv').title=invested===null?'Valor indisponível até atualizar a carteira.':'Valor atual da carteira de investimentos';
   for(const k of Object.keys(totals)){
     const n=counts[k],label=k==='Pay'||k==='Get'?'pendência':'lançamento';
     $('k'+k).textContent=cash(totals[k]/100);
@@ -2237,7 +2251,7 @@ recovery.onclick=async e=>{
 };
 
 const wallet=(()=>{
- let rows=[],editingRow=null,busy=false,loaded=false,newId=null;
+ let rows=[],editingRow=null,busy=false,loaded=false,newId=null,loadError=false;
  const toggle=$('walletToggle');
  const viewKey=()=> 'of-wallet-collapsed:'+currentUser.id;
  function setCollapsed(collapsed){
@@ -2273,6 +2287,11 @@ const wallet=(()=>{
   const diff=value-cost;
   const pct=hide||!cost?'':'<em>'+(diff/cost).toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2})+'</em>';
   return '<b class="walletResult '+(hide||!diff?'':diff>0?'gain':'loss')+'">'+cash(diff/100)+pct+'</b>'
+ }
+ function currentValue(){
+  if(!loaded||loadError)return null;
+  const total=rows.reduce((a,r)=>a+Number(r.valuation),0);
+  return Number.isSafeInteger(total)&&total>=0?total:null
  }
  function draw(){
   if(!loaded)return;
@@ -2312,9 +2331,9 @@ const wallet=(()=>{
    }
    if(closed)return;
    if(new Set(all.map(r=>r.id)).size!==all.length)throw Error();
-   rows=all;loaded=true;draw();notice(rows.length?'':'Adicione seu primeiro investimento para acompanhar a carteira.')
-  }catch{notice('Não foi possível atualizar a carteira. Confira a conexão e tente novamente.',true)}
-  finally{lock(false)}
+   rows=all;loaded=true;loadError=false;draw();notice(rows.length?'':'Adicione seu primeiro investimento para acompanhar a carteira.')
+  }catch{loadError=true;notice('Não foi possível atualizar a carteira. Confira a conexão e tente novamente.',true)}
+  finally{lock(false);if(!closed)renderKpis()}
  }
  async function write(old,fields){
   if(busy||!ready||closed)return;
@@ -2330,9 +2349,9 @@ const wallet=(()=>{
    rows=rows.filter(r=>r.id!==item.id);
    if(fields)rows.unshift(item);
    rows.sort((a,b)=>b.as_of.localeCompare(a.as_of));
-   closeForm();draw();notice(fields?'Investimento salvo.':'Investimento excluído.')
-  }catch{notice('Não foi possível confirmar a alteração. Confira a conexão e atualize a carteira antes de repetir.',true)}
-  finally{lock(false)}
+   loadError=false;closeForm();draw();notice(fields?'Investimento salvo.':'Investimento excluído.')
+  }catch{loadError=true;notice('Não foi possível confirmar a alteração. Confira a conexão e atualize a carteira antes de repetir.',true)}
+  finally{lock(false);if(!closed)renderKpis()}
  }
  $('walletNew').onclick=()=>openForm(null);
  $('walletCancel').onclick=()=>{closeForm();notice('')};
@@ -2356,7 +2375,7 @@ const wallet=(()=>{
  };
  window.addEventListener('online',()=>{if(form.hidden)reload()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&form.hidden)reload()});
- return {draw,reload,restoreView}
+ return {draw,reload,restoreView,currentValue}
 })();
 
 render();
