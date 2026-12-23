@@ -1,0 +1,1 @@
+alter table public.finance_investments add constraint finance_investments_aportes_disabled check (aportes = '[]'::jsonb);
