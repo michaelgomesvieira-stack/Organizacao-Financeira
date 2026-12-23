@@ -714,7 +714,7 @@ body:has(#usersDlg[open]){overflow:hidden}
  .purchases .panelHead{flex-wrap:wrap}
  .purchases #newPlan{width:100%}
  .purchases #planForm input{scroll-margin-bottom:85px}
- body:has(#planForm:not([hidden])) #login[hidden]~.fab{display:none}
+ body:has(#planBody:not([hidden]) #planForm:not([hidden])) #login[hidden]~.fab{display:none}
  #planForm input[type=date]{appearance:none;-webkit-appearance:none;text-align:center}
  #planForm input::-webkit-date-and-time-value{text-align:center}
 }
@@ -885,6 +885,14 @@ body:has(#usersDlg[open]){overflow:hidden}
   .balanceParts{font-size:13px}
 }
 </style>
+<style>
+#purchasesPanel #planToggle{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;padding:0;min-height:44px;color:inherit;font:inherit}
+#purchasesPanel #planToggle:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#planToggle[aria-expanded="false"] .planArrow{transform:rotate(180deg)}
+#purchasesPanel #newPlan[hidden],#planBody[hidden]{display:none}
+#purchasesPanel.plansClosed .panelHead{margin-bottom:0}
+@media(max-width:360px){#purchasesPanel #planToggle{font-size:16px;gap:4px}}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
@@ -948,11 +956,12 @@ body:has(#usersDlg[open]){overflow:hidden}
       <div id="dueList"></div>
     </section>
   </div>
-  <section class="panel purchases" aria-labelledby="purchaseTitle">
+  <section class="panel purchases" id="purchasesPanel" aria-labelledby="purchaseTitle">
     <div class="panelHead">
-      <h2 id="purchaseTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Compras parceladas</h2>
+      <h2 id="purchaseTitle"><button type="button" id="planToggle" aria-expanded="true" aria-controls="newPlan planBody" title="Ocultar compras parceladas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Compras parceladas<svg class="planArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></h2>
       <button id="newPlan" aria-expanded="false" aria-controls="planForm">+ Nova compra</button>
     </div>
+    <div id="planBody">
     <form id="planForm" hidden>
       <label>Descrição<input id="planName" required maxlength="100" placeholder="Ex. Geladeira"></label>
       <label>Valor total (R$)<input id="planTotal" required inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
@@ -964,6 +973,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     <div id="planSummary"></div>
     <div id="planList"></div>
     <p id="planNotice" role="status" class="note"></p>
+    </div>
   </section>
   <section class="panel purchases" id="wallet" aria-labelledby="walletTitle">
     <div class="panelHead"><h2 id="walletTitle"><button type="button" id="walletToggle" aria-expanded="true" aria-controls="walletTools walletBody" title="Ocultar investimentos"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>Investimentos<svg class="walletArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></h2>
@@ -1525,6 +1535,21 @@ function rowHtml(r){
 }
 // Cada parcela é uma saída normal. O identificador agrupa as parcelas sem duplicar a compra.
 const planForm=$('planForm');
+const planViewKey=()=> 'of-plans-collapsed:'+currentUser.id;
+function setPlanCollapsed(collapsed,persist=false){
+  const toggle=$('planToggle');
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  toggle.title=collapsed?'Mostrar compras parceladas':'Ocultar compras parceladas';
+  $('planBody').hidden=$('newPlan').hidden=collapsed;
+  $('purchasesPanel').classList.toggle('plansClosed',collapsed);
+  if(persist)try{localStorage.setItem(planViewKey(),collapsed?'1':'0')}catch{}
+}
+function restorePlanView(){
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(planViewKey())==='1'}catch{}
+  setPlanCollapsed(collapsed);
+}
+$('planToggle').onclick=()=>setPlanCollapsed(!$('planBody').hidden,true);
 const planBR=d=>d.split('-').reverse().join('/');
 function monthlyDate(first,i){
   const [year,month,day]=first.split('-').map(Number);
@@ -1700,7 +1725,7 @@ $('tb').addEventListener('click',e=>{
   const plan=data.find(x=>x.id==id)?.plan;
   if(plan){
     const panel=[...$('planList').querySelectorAll('details')].find(el=>el.dataset.plan===plan);
-    if(panel){panel.open=true;panel.scrollIntoView({block:'start'})}
+    if(panel){setPlanCollapsed(false,true);panel.open=true;panel.scrollIntoView({block:'start'})}
     return
   }
   const target=data.find(x=>x.id==id);
@@ -2101,7 +2126,7 @@ async function startPrivateSync(){
   if(pending.length===1){
     inherited=pending[0];baseline=inherited.base;dirty=true;useState(inherited.local);stored=true
   }else useState(baseline);
-  ready=true;wallet.restoreView();wallet.reload();
+  ready=true;restorePlanView();wallet.restoreView();wallet.reload();
   if(dirty){showPending();syncNow()}else reportOK();
   window.startUsers(currentUser,access).catch(console.error);
   if(window.Notification?.permission==='granted')preparePush();
