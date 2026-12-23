@@ -856,6 +856,27 @@ body:has(#usersDlg[open]){overflow:hidden}
 #wallet.walletClosed .panelHead{margin-bottom:0}
 @media(max-width:360px){#wallet #walletToggle{font-size:16px;gap:4px}}
 </style>
+<style>
+/* Cabeçalho: controles ligeiramente mais compactos, sem alterar os demais botões. */
+.wrap .topbtns>button:not([hidden]){
+  height:32px;min-height:32px;padding:0 9px;gap:5px;border-radius:8px
+}
+.wrap .topbtns #alertOpen{min-width:32px;padding:0 7px}
+.wrap .topbtns svg{width:16px;height:16px}
+.wrap .topbtns .ucnt{min-width:16px;padding:0 4px;font-size:10px;line-height:16px}
+@media(max-width:700px) and (pointer:coarse), (max-width:700px) and (pointer:none){
+  .wrap .topbtns{width:96%;max-width:100%}
+  .wrap .topbtns>button:not([hidden]){height:34px;min-height:34px;padding:0 4px;gap:3px}
+  .wrap .topbtns svg{width:15px;height:15px}
+  .wrap .topbtns #alertOpen{min-width:29px;padding:0 4px}
+  .wrap .topbtns #alertOpen svg{width:17px;height:17px}
+}
+@media(max-width:360px) and (pointer:coarse), (max-width:360px) and (pointer:none){
+  .wrap .topbtns{width:100%}
+  .wrap .topbtns>button:not([hidden]){padding:0 2px;gap:2px}
+  .wrap .topbtns #alertOpen{min-width:25px;padding:0 2px}
+}
+</style>
 </head>
 <body>
 <div id="login"><form class="lc" id="lform" novalidate>
