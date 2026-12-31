@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://nwqfbgljqxrhidtfvubd.supabase.co" crossorigin>
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" crossorigin>
 <link rel="preload" as="script" href="./supabase-config.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Figtree:wght@400;500;600&display=swap"></noscript>
@@ -382,7 +382,7 @@ button:active{transform:scale(.95);filter:brightness(.9)}
 #alertDlg button:disabled{opacity:.5}
 body.wait .wrap{visibility:hidden}
 </style>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script defer src="./supabase-config.js"></script>
 <style>
 /* Painel financeiro */
@@ -764,6 +764,11 @@ body:has(#usersDlg[open]){overflow:hidden}
 #bars{overflow-x:auto}
 #financeWarning{padding:10px;background:#fff1de;color:#883f00;border-radius:9px}
 #recovery .mergePick{border:1px solid #bdcce7;background:white;color:#153468;font-size:16px;min-height:42px}
+#recovery .backupForm{display:grid;gap:10px;margin-top:12px}
+#recovery .backupForm label{display:grid;gap:5px;font-weight:600}
+#recovery .backupForm input{width:100%;min-height:44px;font:inherit;padding:10px;border:1px solid #bdcce7;background:white;color:#153468;border-radius:9px}
+#recovery .backupForm button{background:#124cc2;color:white;min-height:44px}
+#recovery .backupWallet{max-height:240px;overflow:auto;padding-left:22px}
 #recovery [data-action="applyChoices"]{background:#124cc2;color:white;width:100%;min-height:44px}
 </style>
 <style>
@@ -908,7 +913,7 @@ body:has(#usersDlg[open]){overflow:hidden}
   <h1>Organização Financeira</h1>
   <p class="ls" id="lsub">Entre para ver seu painel.</p>
   <label for="lem">E-mail</label><input id="lem" type="email" placeholder="seu@email.com" autocomplete="username" autocapitalize="none" spellcheck="false">
-  <label for="lpw">Senha</label><div class="lpwb"><input id="lpw" type="password" placeholder="Mínimo de 6 caracteres" autocomplete="current-password"><button type="button" id="lpv" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg class="eon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 4.2A9.6 9.6 0 0 1 12 4c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2M1 1l22 22M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg></button></div>
+  <label for="lpw">Senha</label><div class="lpwb"><input id="lpw" type="password" placeholder="Digite sua senha" autocomplete="current-password"><button type="button" id="lpv" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg class="eon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 4.2A9.6 9.6 0 0 1 12 4c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2M1 1l22 22M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg></button></div>
   <button type="submit" id="lbtn">Entrar</button>
   <p id="lmsg" role="alert"></p>
   <button type="button" class="llink" id="lsw">Não tem conta? Criar conta</button>
@@ -999,7 +1004,7 @@ body:has(#usersDlg[open]){overflow:hidden}
     </form>
     <p id="walletStatus" role="status" class="note">Carregando carteira…</p>
     <div id="walletList"></div>
-    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos são exibidos separadamente e não compõem o Saldo atual nem o Saldo projetado. Permanecem fora dos filtros e do backup de lançamentos.</p></details>
+    <details><summary>Sobre a carteira e o backup</summary><p>Atualize os valores manualmente em “Editar”. O botão de atualização recarrega os dados salvos. Os investimentos são exibidos separadamente e não compõem o Saldo atual nem o Saldo projetado. Permanecem fora dos filtros. O backup protegido inclui uma cópia da carteira para consulta e recuperação manual.</p></details>
     </div>
   </section>
   <div class="panel entries">
@@ -1825,7 +1830,7 @@ $('addb').onclick=()=>{
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{threshold:.6}).observe(f)}
 })();
 
-let syncTm=null,dirty=false,supabaseClient=null,currentUser=null;
+let syncTm=null,dirty=false,supabaseClient=null,currentUser=null,liveConnected=null;
 // Eventos avulsos, sem enviar dados a um serviço de calendário.
 function calendarEvent(row,now=new Date()){
   const stamp=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
@@ -2069,6 +2074,7 @@ function reportOK(){
  if(checkPanel()){setSync('Revise os dados desta conta.','warn');return}
  const count=draftList().length;
  if(count)setSync('Sincronizado · Há outras edições locais em Histórico e lixeira.','warn');
+ else if(liveConnected===false)setSync('Sincronizado às '+hhmm()+' · atualização periódica','warn');
  else setSync('Sincronizado às '+hhmm()+' ✓','ok')
 }
 async function exchange(){
@@ -2160,7 +2166,19 @@ async function startPrivateSync(){
   if(window.Notification?.permission==='granted')preparePush();
   supabaseClient.channel('finance-'+currentUser.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'finance_data',filter:'user_id=eq.'+currentUser.id},()=>{if(!dirty&&!document.hidden)syncNow()})
-    .subscribe();
+    .subscribe(status=>{
+      if(closed)return;
+      if(status==='SUBSCRIBED'){
+        liveConnected=true;
+        if(ready&&!document.hidden&&!conflict)syncNow();
+      }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+        const changed=liveConnected!==false;liveConnected=false;
+        if(changed&&ready&&!document.hidden&&!conflict){
+          if(dirty)showPending();else setSync('Conexão em tempo real indisponível · atualização periódica','warn');
+          syncNow();
+        }
+      }
+    });
  }catch(e){
   if(!ready){
    window.addEventListener('online',()=>location.reload(),{once:true});
@@ -2227,10 +2245,78 @@ async function historyPageLoad(page){
  contentBox.innerHTML=drafts+'<p>Últimas 50 alterações sincronizadas · Horário de Fortaleza</p>'+(entries||'<p>'+(trash?'Lixeira vazia.':'Nenhuma alteração registrada ainda.')+'</p>')
 }
 $('historyBtn').onclick=()=>{if(conflict)return reviewConflict();recovery.showModal();historyPageLoad('history')};
+const backupRounds=600000,backupLimit=20*1024*1024,encBackup=new TextEncoder();
+function toBackup64(a){let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(b)}
+const fromBackup64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function backupKey(password,salt){
+ if(!window.crypto?.subtle)throw Error('Backup protegido exige HTTPS.');
+ const key=await crypto.subtle.importKey('raw',encBackup.encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:backupRounds,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function sealBackup(value,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encBackup.encode('of-backup-encrypted-1')},await backupKey(password,salt),encBackup.encode(JSON.stringify(value)));
+ return {format:'of-backup-encrypted-1',rounds:backupRounds,salt:toBackup64(salt),iv:toBackup64(iv),data:toBackup64(new Uint8Array(ciphertext))}
+}
+async function unlockBackup(obj,password){
+ if(obj.format!=='of-backup-encrypted-1'||obj.rounds!==backupRounds||typeof obj.data!=='string'||obj.data.length>backupLimit||typeof obj.salt!=='string'||obj.salt.length!==24||typeof obj.iv!=='string'||obj.iv.length!==16)throw Error('Backup inválido.');
+ try{
+  const salt=fromBackup64(obj.salt),iv=fromBackup64(obj.iv);if(salt.length!==16||iv.length!==12)throw Error();
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:encBackup.encode('of-backup-encrypted-1')},await backupKey(password,salt),fromBackup64(obj.data));
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(clear))
+ }catch{throw Error('Senha incorreta ou arquivo alterado.')}
+}
+function backupPage(action){
+ historyRun++;feedback.textContent='';contentBox.textContent='';
+ for(const el of $('recoveryTabs').querySelectorAll('button'))el.setAttribute('aria-pressed',el.dataset.action===action)
+}
+function backupForm(description,confirmPassword,label,action){
+ const form=document.createElement('form');form.className='backupForm';
+ const p=document.createElement('p');p.textContent=description;form.append(p);
+ const makeField=label=>{const l=document.createElement('label'),input=document.createElement('input');l.textContent=label;input.type='password';input.autocomplete='off';input.required=true;input.maxLength=256;l.append(input);form.append(l);return input};
+ const pass=makeField('Senha do backup'),second=confirmPassword?makeField('Confirme a senha'):null;
+ if(second){pass.minLength=12;second.minLength=12}
+ const button=document.createElement('button');button.type='submit';button.textContent=label;form.append(button);
+ form.onsubmit=async e=>{e.preventDefault();if(button.disabled)return;feedback.textContent='';const password=pass.value;
+  if(second&&(password.length<12||password!==second.value)){feedback.textContent='Use pelo menos 12 caracteres e confirme a mesma senha.';return}
+  button.disabled=true;button.textContent='Processando…';
+  try{await action(password)}catch(err){feedback.textContent=err.message||'Backup indisponível.'}finally{pass.value='';if(second)second.value='';button.disabled=false;button.textContent=label}
+ };
+ contentBox.append(form);pass.focus()
+}
+async function backupInvestments(owner){
+ const all=[];
+ for(let n=0;n<10000;n+=500){
+  const {data:page,error,count}=await supabaseClient.from('finance_investments').select('id,asset,category,invested,valuation,as_of,aportes',{count:'exact'}).eq('user_id',owner).order('id').range(n,n+499);
+  if(error||!Array.isArray(page)||count==null||(!page.length&&all.length<count))throw Error('Não foi possível copiar os investimentos. Tente novamente.');
+  all.push(...page);if(all.length>=count)return all
+ }
+ throw Error('Carteira excede o limite do backup.')
+}
 function exportFinance(){
- if(!ready||!confirm('Baixar arquivo com todos os valores financeiros desta conta? Guarde-o em um local privado.'))return;
- const blob=new Blob([JSON.stringify({format:'of-backup-1',owner:currentUser.id,savedAt:new Date().toISOString(),...copyState()})],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='financeiro-'+localDay()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ requireClean();backupPage('backup');
+ backupForm('Escolha uma senha exclusiva de pelo menos 12 caracteres. O backup contém lançamentos, saldo inicial e uma cópia dos investimentos. Guarde a senha separadamente: ela não pode ser recuperada.',true,'Baixar backup protegido',async password=>{
+  requireClean();const owner=currentUser.id;const remote=await readRemote();if(!remote.exists)throw Error('Conta indisponível.');
+  const investments=await backupInvestments(owner);requireClean();if(!recovery.open||closed||currentUser.id!==owner)return;
+  const encrypted=await sealBackup({format:'of-backup-2',owner,savedAt:new Date().toISOString(),...remote.value,investments},password);
+  if(!recovery.open||closed||currentUser.id!==owner)return;
+  const blob=new Blob([JSON.stringify(encrypted)],{type:'application/json'});if(blob.size>backupLimit)throw Error('O arquivo ultrapassa 20 MB.');
+  const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='financeiro-protegido-'+localDay()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  feedback.textContent='Backup protegido gerado. Guarde uma cópia em local privado fora do aparelho.'
+ })
+}
+function previewBackup(obj){
+ requireClean();if(!obj||!['of-backup-1','of-backup-2'].includes(obj.format)||obj.owner!==currentUser.id)throw Error('Escolha um backup desta conta.');
+ const issue=auditState(obj);if(issue)throw Error(issue);
+ backupPage('import');
+ const p=document.createElement('p');p.textContent=obj.rows.length+' lançamentos · Saldo inicial '+cash(obj.ini);contentBox.append(p);
+ if(obj.format==='of-backup-2'&&Array.isArray(obj.investments)){
+  const note=document.createElement('p');note.textContent='Carteira: '+obj.investments.length+' investimento(s). Disponíveis para consulta e recuperação manual; a carteira atual não será alterada.';contentBox.append(note);
+  const ul=document.createElement('ul');ul.className='backupWallet';
+  for(const r of obj.investments){if(!r||typeof r.asset!=='string'||!Number.isSafeInteger(r.invested)||!Number.isSafeInteger(r.valuation))continue;const li=document.createElement('li');li.textContent=r.asset+' · '+String(r.category||'')+' · Investido '+cash(r.invested/100)+' · Valor atual '+cash(r.valuation/100)+' · '+String(r.as_of||'');ul.append(li)}
+  contentBox.append(ul)
+ }
+ const b=document.createElement('button');b.type='button';b.textContent='Restaurar lançamentos';b.onclick=()=>{try{requireClean();restoreState(obj,'Importar este backup?')}catch(err){feedback.textContent=err.message||'Não foi possível restaurar.'}};contentBox.append(b)
 }
 function restoreState(value,label){
  const issue=auditState(value);if(issue)throw Error(issue);
@@ -2245,10 +2331,13 @@ function requireClean(){
 $('backupFile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  try{
+  if(file.size>backupLimit)throw Error('O arquivo ultrapassa 20 MB.');
   const obj=JSON.parse(await file.text());
   requireClean();
-  if(obj.format!=='of-backup-1'||obj.owner!==currentUser.id)throw Error('Escolha um backup desta conta.');
-  restoreState(obj,'Importar este backup?')
+  if(obj.format==='of-backup-encrypted-1'){
+   backupPage('import');
+   backupForm('Digite a senha usada ao criar este arquivo.',false,'Desbloquear backup',async password=>{const value=await unlockBackup(obj,password);if(recovery.open&&!closed)previewBackup(value)})
+  }else previewBackup(obj);
  }catch(err){feedback.textContent=err instanceof SyntaxError?'O arquivo não é um backup válido.':err.message||'Backup inválido.'}
 };
 recovery.onclick=async e=>{
@@ -2658,7 +2747,8 @@ window.checkAccess=async function(){
   e.preventDefault();if(busy)return;if(!client&&!boot()){msg('Aguarde um instante e tente novamente.');return}
   const email=$('lem').value.trim().toLowerCase(),password=$('lpw').value;
   if(!/^\S+@\S+\.\S+$/.test(email)){msg('Digite um e-mail válido.');return}
-  if(password.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');return}
+  if(!password){msg('Digite sua senha.');return}
+  if(mode==='up'&&password.length<12){msg('Para criar a conta, escolha uma senha de pelo menos 12 caracteres.');return}
   busy=true;msg('');$('lbtn').disabled=true;
   try{
    if(mode==='up'){
@@ -2672,7 +2762,7 @@ window.checkAccess=async function(){
   finally{busy=false;$('lbtn').disabled=false}
  };
  $('lpv').onclick=()=>{const show=$('lpw').type==='password';$('lpw').type=show?'text':'password';$('lpv').setAttribute('aria-pressed',show);$('lpv').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('lpw').focus()};
- $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password'};
+ $('lsw').onclick=()=>{mode=mode==='in'?'up':'in';msg('');$('lsub').textContent=mode==='in'?'Entre para ver seu painel.':'Crie sua conta para acessar o painel.';$('lbtn').textContent=mode==='in'?'Entrar':'Criar conta';$('lsw').textContent=mode==='in'?'Não tem conta? Criar conta':'Já tem conta? Entrar';$('lpw').autocomplete=mode==='in'?'current-password':'new-password';$('lpw').placeholder=mode==='in'?'Digite sua senha':'Mínimo de 12 caracteres'};
  const logout=$('logoutBtn');if(logout)logout.onclick=async()=>{
   if(dirty&&!stored){alert('Há alterações sem cópia local. Salve antes de sair.');return}
   if(dirty&&!confirm('Existem alterações pendentes neste aparelho. Sair e tentar sincronizar no próximo acesso?'))return;
