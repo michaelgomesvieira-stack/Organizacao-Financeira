@@ -686,13 +686,16 @@ body:has(#usersDlg[open]){overflow:hidden}
 #planPreview{grid-column:1/-1;font-size:14px;color:#27478a}
 #planSummary,.purchaseInfo{color:#536281;font-size:14px;margin-top:10px}
 #planSummary strong{color:var(--tx)}
-#planList details{margin-top:12px;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
-#planList summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;gap:18px;padding:14px;background:#f8faff;list-style:none;font-size:15px;overflow-wrap:anywhere}
+#planList details{margin-top:12px;border:1px solid #bfc5ce;border-radius:12px;overflow:hidden}
+#planList summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;gap:18px;padding:14px;background:#e1e4e8;list-style:none;font-size:15px;overflow-wrap:anywhere}
 #planList summary::-webkit-details-marker{display:none}
 #planList summary::after{content:'⌄';color:var(--ac);font-size:20px}
 #planList details[open] summary::after{transform:rotate(180deg)}
 #planList small{display:block;color:#536281;margin-top:4px;font-size:13px}
-#planList progress{display:block;width:100%;height:9px;accent-color:#14864d;margin-top:6px}
+#planList progress{display:block;width:100%;height:9px;accent-color:#14864d;margin-top:6px;appearance:none;-webkit-appearance:none;background:#b8bec7;border:1px solid #a9b0bb;border-radius:999px;overflow:hidden}
+#planList progress::-webkit-progress-bar{background:#b8bec7;border-radius:999px}
+#planList progress::-webkit-progress-value{background:#14864d;border-radius:999px}
+#planList progress::-moz-progress-bar{background:#14864d;border-radius:999px}
 #planList .settled{color:#08764d}
 #planList .late,#planList .removePlan{color:#b31c31}
 #planList .removePlan{background:white;margin:12px}
