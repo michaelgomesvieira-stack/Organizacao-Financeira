@@ -799,6 +799,7 @@ body:has(#usersDlg[open]){overflow:hidden}
 #walletList article,#wallet .walletHead{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.25fr 164px;gap:14px;align-items:center;text-align:right}
 #wallet .walletHead{font-weight:600;padding:10px 13px}
 #wallet .walletHead span:last-child{text-align:center}
+@media(min-width:941px){#wallet .walletHead span:nth-child(n+2):nth-child(-n+4),#walletList article>div:nth-child(n+2):nth-child(-n+4){text-align:center}#walletList article>div:nth-child(4) .walletResult{align-items:center;justify-content:center}}
 #walletList article{padding:15px 12px;background:#e1e4e8;border:1px solid #bfc5ce;border-radius:12px;margin-bottom:8px}
 #walletList article>div:first-child,#wallet .walletHead span:first-child{text-align:left}
 #walletList article>div:first-child small{margin-top:4px}
